@@ -1,0 +1,23 @@
+{
+  "id": "mpesa-daraja",
+  "name": "M-Pesa (Daraja)",
+  "version": "1.0.0",
+  "type": "payment",
+  "class": "Plugins\\MpesaDaraja\\DarajaProvider",
+  "namespace": "Plugins\\MpesaDaraja\\",
+  "autoload": "src",
+  "description": "Safaricom M-Pesa STK push through the Daraja API. The guest gets a prompt on their phone and enters their PIN.",
+  "capabilities": ["async", "webhook"],
+  "config": [
+    {"key": "environment", "label": "Environment", "type": "select", "options": ["sandbox", "live"], "default": "sandbox", "required": true},
+    {"key": "consumer_key", "label": "Consumer key", "type": "secret", "required": true},
+    {"key": "consumer_secret", "label": "Consumer secret", "type": "secret", "required": true},
+    {"key": "shortcode", "label": "Business shortcode (paybill or store number)", "type": "text", "required": true},
+    {"key": "passkey", "label": "Lipa na M-Pesa passkey", "type": "secret", "required": true},
+    {"key": "transaction_type", "label": "Transaction type", "type": "select", "options": ["CustomerPayBillOnline", "CustomerBuyGoodsOnline"], "default": "CustomerPayBillOnline", "required": true},
+    {"key": "till_number", "label": "Till number (buy goods only; leave empty for paybill)", "type": "text"},
+    {"key": "via_backoffice", "label": "Receive M-Pesa results through the Back Office (recommended: it is public, the till is not)", "type": "select", "options": ["yes", "no"], "default": "yes"},
+    {"key": "callback_base_url", "label": "Public address of this POS (only if the Back Office is not used)", "type": "url"}
+  ],
+  "actions": []
+}

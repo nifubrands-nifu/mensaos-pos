@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS POS — Order Screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  html,body{height:100%; overflow:hidden;}
+  body{background:var(--navy-950);}
+
+  .app{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+  }
+
+  /* ===================== ACTION TAB BAR ===================== */
+  .action-bar{
+    display:flex;
+    align-items:stretch;
+    background:var(--navy-950);
+    flex:0 0 auto;
+  }
+  .action-tabs{display:flex; overflow-x:auto;}
+  .action-tab{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-width:88px;
+    padding:10px 10px;
+    background:var(--navy-900);
+    color:var(--cream-050);
+    border:none;
+    border-right:1px solid rgba(219,242,252,0.08);
+    cursor:pointer;
+    font-family:var(--font-body);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+  .action-tab:hover{background:var(--navy-700);}
+  .action-tab.is-active{background:var(--gold-500); color:var(--navy-950);}
+  .action-tab svg{flex:0 0 auto;}
+  .action-tab.guest-tab.is-active{background:var(--sage-500); color:var(--navy-950);}
+
+  .action-bar__spacer{flex:1; background:var(--cream-050);}
+  .action-bar__icons{
+    display:flex;
+    align-items:center;
+    gap:22px;
+    padding:0 22px;
+    background:var(--cream-050);
+    flex:0 0 auto;
+  }
+  .icon-btn{
+    background:none; border:none; cursor:pointer;
+    color:var(--navy-900);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .icon-btn:hover{color:var(--sage-700);}
+
+  /* ===================== ORDER INFO BAR ===================== */
+  .order-info{
+    display:flex;
+    align-items:center;
+    gap:26px;
+    background:var(--cream-050);
+    border-bottom:1px solid var(--line);
+    padding:10px 18px;
+    flex:0 0 auto;
+    font-size:13px;
+    color:var(--ink-900);
+  }
+  .order-info__item{display:flex; align-items:center; gap:8px;}
+  .order-info__item strong{font-weight:600;}
+  .order-info__item .sub{color:var(--ink-600); font-size:11.5px; display:block;}
+  .order-info__spacer{flex:1;}
+  .badge-count{
+    width:24px; height:24px; border-radius:50%;
+    background:var(--navy-900); color:var(--cream-050);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:600;
+  }
+  .icon-btn.is-active{color:var(--sage-700);}
+  .seat-pill{
+    background:var(--navy-700); color:var(--cream-050);
+    font-family:var(--font-mono);
+    font-size:12px; font-weight:600;
+    padding:4px 10px; border-radius:999px;
+    border:none; cursor:pointer;
+    letter-spacing:.04em;
+  }
+  .seat-pill:hover{background:var(--navy-900);}
+  .seat-pill.is-active{background:var(--gold-500); color:var(--navy-950);}
+
+  /* ===================== MAIN 3-COLUMN LAYOUT ===================== */
+  .order-main{
+    flex:1;
+    display:grid;
+    grid-template-columns:1.15fr 1fr 1.3fr;
+    min-height:0;
+  }
+
+  /* ---------- COLUMN 1 : ORDER TICKET ---------- */
+  .ticket{
+    display:flex;
+    flex-direction:column;
+    background:var(--cream-050);
+    border-right:1px solid var(--line);
+    min-height:0;
+  }
+  .ticket__items{flex:1; overflow-y:auto;}
+  .course-head{
+    background:var(--navy-900);
+    color:var(--cream-050);
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:9px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    cursor:default;
+  }
+  .course-head.is-accent{background:var(--sage-500); color:var(--navy-950);}
+  .course-head.is-collapsible{cursor:pointer;}
+  .course-head__actions{display:flex; align-items:center; gap:10px;}
+  .course-head__chevron{transition:transform .15s ease; flex:0 0 auto;}
+  .course-head.is-collapsed .course-head__chevron{transform:rotate(-90deg);}
+  .course-group.is-collapsed .item-row{display:none;}
+
+  .item-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:11px 16px;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+    cursor:pointer;
+  }
+  .item-row:hover{background:var(--cream-100);}
+  .item-row.is-selected{background:#FBF3DE; box-shadow:inset 3px 0 0 var(--gold-500);}
+  .item-row.is-served{opacity:.55;}
+  .item-row.is-hidden-served{display:none;}
+  .item-row.is-modifier{
+    padding-left:30px;
+    color:var(--ink-600);
+    font-size:13px;
+    cursor:default;
+  }
+  .item-row.is-modifier:hover{background:transparent;}
+  .item-row.is-modifier .name::before{content:'+'; margin-right:6px; color:var(--sage-600); font-weight:700;}
+  .item-row .guest-tag, .item-row .queued-tag{
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    color:var(--ink-600);
+  }
+  .item-row .timer-tag{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    color:var(--gold-500);
+    font-weight:600;
+  }
+  .item-row .qty-badge{
+    flex:0 0 auto;
+    min-width:18px; height:18px; padding:0 4px;
+    border-radius:4px;
+    background:var(--navy-900); color:#fff;
+    font-size:10.5px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+    margin-right:8px;
+  }
+  .item-row .name{display:flex; align-items:center; gap:8px; color:var(--sage-700); font-weight:500;}
+  .item-row .price{font-family:var(--font-mono); color:var(--ink-900);}
+  .warn{color:var(--gold-500); flex:0 0 auto;}
+  .ticket__empty{padding:40px 20px; text-align:center; color:var(--ink-400); font-size:13.5px;}
+
+  .ticket__totals{
+    flex:0 0 auto;
+    background:var(--navy-950);
+    color:var(--cream-050);
+    padding:14px 16px;
+  }
+  .totals-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:rgba(219,242,252,0.65);
+    margin-bottom:4px;
+  }
+  .totals-row.is-editable{cursor:pointer;}
+  .totals-row.is-editable:hover{color:#fff;}
+  .totals-grand{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-top:8px;
+    padding-top:10px;
+    border-top:1px solid rgba(219,242,252,0.15);
+    cursor:pointer;
+  }
+  .totals-grand .label{font-size:12px; color:rgba(219,242,252,0.65); text-transform:uppercase; letter-spacing:.05em;}
+  .totals-grand .value{font-family:var(--font-mono); font-size:26px; font-weight:600; color:var(--sage-500);}
+
+  .ticket__toolbar{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-around;
+    background:var(--surface,#fff);
+    border-top:1px solid var(--line);
+    padding:10px 8px;
+  }
+  .ticket__toolbar button{
+    background:none; border:none; cursor:pointer;
+    color:var(--ink-900);
+    display:flex; align-items:center; justify-content:center;
+    width:40px; height:40px; border-radius:50%;
+  }
+  .ticket__toolbar button:hover{background:var(--cream-100);}
+  .ticket__toolbar button.danger:hover{background:#F3DEDA; color:#B0452E;}
+  .ticket__toolbar button:disabled{opacity:.3; cursor:not-allowed;}
+  .ticket__toolbar button:disabled:hover{background:none;}
+
+  /* ---------- COLUMN 2 : QUICK CATEGORIES ---------- */
+  .categories-col{
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    border-right:1px solid var(--line-dark);
+  }
+  .categories{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    grid-auto-rows:1fr;
+    flex:1;
+    overflow-y:auto;
+  }
+  .category-btn{
+    border:none;
+    border-right:1px solid rgba(219,242,252,0.08);
+    border-bottom:1px solid rgba(219,242,252,0.08);
+    background:var(--btn-bg,var(--navy-800));
+    color:var(--btn-fg,var(--cream-050));
+    font-weight:600;
+    font-size:calc(14px * var(--text-scale,1));
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    padding:8px;
+  }
+  .category-btn:hover{background:var(--btn-bg,var(--navy-700)); filter:brightness(1.12);}
+  .category-btn.is-active{background:var(--sage-500); color:var(--navy-950);}
+  .category-btn--item{
+    flex-direction:column;
+    gap:2px;
+  }
+  /* A button with a picture: the picture takes whatever height is left, the name and price always sit in their own strip below it. */
+  .category-btn--pic{
+    flex-direction:column; justify-content:stretch; align-items:stretch;
+    padding:0; gap:0; overflow:hidden;
+    min-height:calc(112px * var(--text-scale,1));
+  }
+  .category-btn--pic .cb-pic{
+    flex:1 1 0; min-height:48px; width:100%;
+    background-size:cover; background-position:center; background-color:var(--navy-900);
+  }
+  .category-btn--pic .cb-text{
+    flex:0 0 auto; width:100%; padding:6px 8px 7px;
+    display:flex; flex-direction:column; gap:1px; align-items:center;
+    background:var(--btn-bg,var(--navy-800)); color:var(--btn-fg,var(--cream-050));
+  }
+  .category-btn--pic .cb-name{
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    line-height:1.2; word-break:break-word;
+  }
+  .category-btn--pic.category-btn--group::after{display:none;}
+  .category-btn__price{
+    font-family:var(--font-mono);
+    font-size:calc(11.5px * var(--text-scale,1));
+    font-weight:400;
+    color:var(--btn-fg,var(--gold-500));
+  }
+  .category-btn--group::after{
+    content:'';
+    position:absolute;
+    right:10px; top:50%; transform:translateY(-50%);
+    width:8px; height:8px;
+    border-right:2px solid rgba(219,242,252,0.5);
+    border-bottom:2px solid rgba(219,242,252,0.5);
+    rotate:-45deg;
+  }
+  .category-btn{position:relative;}
+
+  .menu-nav{
+    display:flex; align-items:center; gap:10px;
+    background:var(--navy-900);
+    padding:8px 12px;
+    border-bottom:1px solid rgba(219,242,252,0.08);
+  }
+  .menu-nav button{
+    background:none; border:none; color:var(--cream-050); cursor:pointer;
+    display:flex; align-items:center; padding:4px; border-radius:6px; flex:0 0 auto;
+  }
+  .menu-nav button:hover{background:rgba(219,242,252,0.08);}
+  .menu-nav button:disabled{opacity:.3; cursor:default;}
+  .menu-nav button:disabled:hover{background:none;}
+  .menu-nav__breadcrumb{
+    flex:1; min-width:0;
+    font-size:12.5px; color:rgba(219,242,252,0.75);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+
+  /* ---------- COLUMN 3 : QUICK MENU ---------- */
+  .quick-menu{
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    background:var(--navy-800);
+  }
+  .quick-menu__tabs{
+    display:flex;
+    flex:0 0 auto;
+  }
+  .quick-pay{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 0 0}
+  .quick-pay button{min-height:52px;border-radius:8px;border:0;font-weight:800;font-size:15px;cursor:pointer;background:#DBF2FC;color:#072D59}
+  .quick-pay button small{display:block;font-weight:600;font-size:12px}
+  .quick-tab{
+    flex:1;
+    border:none;
+    background:var(--navy-800);
+    color:var(--cream-050);
+    padding:12px 8px;
+    font-weight:600;
+    font-size:calc(12.5px * var(--text-scale,1));
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+  }
+  .food-tile.is-oos,.category-btn.is-oos{opacity:.4;filter:grayscale(1);}
+  .quick-tab:hover{background:var(--navy-700);}
+  .quick-tab.is-active{background:var(--sage-500); color:var(--navy-950); border-bottom-color:var(--gold-500);}
+
+  /* The quick menu uses the same tiles as the main menu (name, price, colour or picture from the back office). */
+  .quick-menu__grid.as-menu{grid-template-columns:1fr 1fr; grid-auto-rows:minmax(84px,1fr); gap:0; padding:0; align-content:stretch;}
+  .quick-menu__tabs{flex-wrap:wrap;}
+  .quick-menu__tabs .quick-tab{flex:1 1 33%; min-height:44px;}
+  .quick-menu__grid{
+    flex:1;
+    overflow-y:auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(var(--tile-min,112px), 1fr));
+    gap:10px;
+    padding:12px;
+    align-content:start;
+  }
+  .food-tile{
+    position:relative;
+    background:var(--tile-bg,var(--surface,#fff));
+    color:var(--tile-fg,var(--ink-900));
+    border:none;
+    border-radius:var(--radius-sm);
+    overflow:hidden;
+    cursor:pointer;
+    box-shadow:var(--shadow-tile);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    transition:transform .1s ease;
+  }
+  .food-tile:hover{transform:translateY(-2px);}
+  .food-tile:active{transform:translateY(0); filter:brightness(.94);}
+  .food-tile__icon{
+    width:100%;
+    aspect-ratio:4/3;
+    background:var(--navy-900);
+    color:var(--gold-500);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .food-tile__label{
+    padding:8px 6px 10px;
+    width:100%;
+    font-size:calc(12.5px * var(--text-scale,1));
+    font-weight:600;
+    color:var(--tile-fg,var(--ink-900));
+    line-height:1.3;
+  }
+  .food-tile__name{
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word;
+  }
+  /* The picture is cropped to 4:3 by the back office, so every tile has the same picture area and the same strip for name and price. */
+  .food-tile__pic{
+    width:100%; aspect-ratio:4/3; flex:0 0 auto;
+    background-size:cover; background-position:center; background-color:var(--navy-900);
+  }
+  .food-tile--pic .food-tile__price{display:block;}
+  .food-tile__price{
+    display:none;
+    font-family:var(--font-mono);
+    font-weight:400;
+    font-size:calc(11px * var(--text-scale,1));
+    color:var(--tile-fg,var(--ink-600));
+    opacity:.85;
+    margin-top:2px;
+  }
+  .quick-menu.show-prices .food-tile__price{display:block;}
+  .food-tile .allergen{
+    position:absolute; top:6px; left:6px;
+    color:var(--gold-500);
+    background:rgba(7,13,34,0.55);
+    border-radius:50%;
+    width:20px; height:20px;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .payment-row{
+    flex:0 0 auto;
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:8px;
+    padding:0 12px 12px;
+  }
+  .pay-btn{
+    border:none; border-radius:var(--radius-sm);
+    background:var(--navy-900); color:#fff;
+    font-weight:800; font-size:17px; letter-spacing:.01em;
+    min-height:58px; padding:14px 8px; cursor:pointer;
+    line-height:1.3; touch-action:manipulation;
+  }
+  .pay-btn:hover{filter:brightness(0.96);}
+  .pay-btn--cash{background:#1F7A4D; color:#fff;}
+  .pay-btn span{display:block; font-family:var(--font-mono); font-weight:600; font-size:12px; margin-top:2px;}
+
+  /* ===================== BOTTOM BAR ===================== */
+  .bottombar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--navy-950);
+    color:var(--cream-050);
+    padding:10px 16px;
+    flex:0 0 auto;
+  }
+  .bottombar__group{display:flex; align-items:center; gap:22px;}
+  .bottombar button{
+    background:none; border:none;
+    color:var(--cream-050);
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-family:var(--font-body);
+    font-size:10.5px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    cursor:pointer;
+    opacity:.85;
+  }
+  .bottombar button:hover{opacity:1;}
+  .bottombar button.primary{color:var(--sage-500); opacity:1;}
+
+  /* ===================== MODALS (shared base) ===================== */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55);
+    display:none; align-items:center; justify-content:center; z-index:70; padding:18px;
+  }
+  .modal-overlay.is-open{display:flex;}
+  .modal-card{
+    background:var(--navy-800); color:var(--cream-050);
+    width:100%; border-radius:var(--radius-md); overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,0.5);
+    display:flex; flex-direction:column; max-height:90vh;
+  }
+  .modal-card__body{padding:20px 24px; overflow-y:auto;}
+  .modal-card__footer{display:flex; border-top:1px solid rgba(219,242,252,0.1);}
+  .modal-card__footer button{flex:1; background:none; border:none; color:var(--cream-050); font-weight:700; padding:14px; cursor:pointer; font-size:14px;}
+  .modal-card__footer button:hover{color:var(--sage-500);}
+  .modal-card__footer .cancel-btn:hover{color:#C1443A;}
+
+  /* Item detail modal */
+  #itemDetailOverlay .modal-card{max-width:560px;}
+  .detail-title{text-align:center; font-size:17px; font-weight:700; text-transform:uppercase;}
+  .detail-allergens{text-align:center; color:var(--gold-500); font-size:12.5px; margin-top:8px;}
+  .detail-weight{text-align:center; color:rgba(219,242,252,0.6); font-size:12px; margin-top:2px;}
+  .size-row{display:flex; gap:8px; margin-top:16px;}
+  .size-btn{
+    flex:1; border:1px solid rgba(219,242,252,0.2); background:none; color:var(--cream-050);
+    padding:8px; border-radius:6px; cursor:pointer; font-size:12.5px; font-weight:600;
+  }
+  .size-btn.is-active{background:var(--sage-500); color:var(--navy-950); border-color:var(--sage-500);}
+  .nutrition-table{width:100%; border-collapse:collapse; margin-top:14px; font-size:12.5px; background:var(--surface,#fff); color:#22242e; border-radius:6px; overflow:hidden;}
+  .nutrition-table th{background:#e9e7dd; padding:6px 10px; text-align:right; font-size:11px;}
+  .nutrition-table th:first-child, .nutrition-table td:first-child{text-align:left;}
+  .nutrition-table td{padding:6px 10px; text-align:right; border-top:1px solid #eee;}
+  .detail-description{margin-top:14px; font-size:13px; line-height:1.5; color:rgba(219,242,252,0.85);}
+
+  /* Phase 6 */
+  .dlg-field{display:flex; flex-direction:column; gap:4px; margin:10px 0; font-size:12.5px;}
+  .dlg-field select, .dlg-field input, .dlg-field textarea{padding:7px; border-radius:6px; font:inherit;}
+  .dlg-check{display:flex; gap:6px; align-items:center; margin:4px 0; font-size:13px;}
+  .more-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+  .more-btn{padding:10px; border-radius:8px; border:1px solid rgba(219,242,252,.25); background:none; color:inherit; cursor:pointer; font-size:12.5px; text-align:left;}
+  .guest-from{opacity:.7;}
+  .dv-row{align-items:center;}
+  .pct-glyph{display:inline-block; margin-right:6px; padding:0 5px; border-radius:4px; background:var(--sage-500); color:var(--navy-950); font-size:11px; font-weight:700; line-height:16px;}
+  .adj-row{display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; padding:2px 0;}
+  .adj-row .adj-x{background:none; border:0; color:inherit; opacity:.6; cursor:pointer; padding:0 4px; font-size:14px;}
+  .adj-row .adj-x:hover{opacity:1;}
+  .adj-row.is-system{opacity:.75;}
+  /* Phase 5: item entry */
+  .mod-step{display:inline-flex; align-items:center; gap:4px; margin-left:8px;}
+  .mod-step small{opacity:.7;}
+  .mod-step button{width:26px; height:26px; border-radius:6px; border:1px solid rgba(219,242,252,.3); background:none; color:inherit; cursor:pointer;}
+  .mod-step button:disabled{opacity:.3; cursor:default;}
+  .mod-step b{min-width:16px; text-align:center;}
+  .modifier-option.is-disabled{opacity:.45;}
+  .mod-wizard-step{font-size:12px; opacity:.7; margin:6px 0;}
+  .builder-row{display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin:12px 0;}
+  .builder-row label{display:flex; flex-direction:column; gap:4px; font-size:12px;}
+  .builder-row select, .builder-row input{padding:6px; border-radius:6px;}
+  .course-strip{display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px 10px; font-size:12px;}
+  .course-strip button{border:1px solid rgba(0,0,0,.2); background:none; border-radius:14px; padding:3px 10px; cursor:pointer; font-size:12px;}
+  .course-strip__fire{margin-left:auto; font-weight:700;}
+  .course-strip__fire ~ .course-strip__fire{margin-left:6px;}
+  .guest-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--navy-900,#072D59);color:#fff;font-size:12px;font-weight:700;line-height:1}
+  .guest-tab.is-active .guest-badge{background:#fff;color:var(--navy-900,#072D59)}
+
+  /* Modifier picker modal */
+  #modifierPickerOverlay .modal-card{max-width:480px;}
+  .modifier-group{margin-bottom:16px;}
+  .modifier-group__title{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--gold-500); margin-bottom:8px;}
+  .modifier-option{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:9px 12px; border-radius:6px; cursor:pointer;
+    background:rgba(219,242,252,0.04);
+    margin-bottom:4px;
+  }
+  .modifier-option:hover{background:rgba(219,242,252,0.09);}
+  .modifier-option.is-checked{background:rgba(219,242,252,0.22);}
+  .modifier-option__check{
+    width:16px; height:16px; border-radius:4px; border:2px solid rgba(219,242,252,0.3); flex:0 0 auto;
+  }
+  .modifier-option.is-checked .modifier-option__check{background:var(--sage-500); border-color:var(--sage-500);}
+  .modifier-option__name{flex:1; margin-left:10px; font-size:13.5px;}
+  .modifier-option__price{font-family:var(--font-mono); font-size:12.5px; color:rgba(219,242,252,0.7);}
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 1200px){
+    .order-main{grid-template-columns:1.2fr 1fr;}
+    .quick-menu{display:none;}
+  }
+  @media (max-width: 860px){
+    html,body{overflow:auto;}
+    .app{height:auto;}
+    .order-main{grid-template-columns:1fr; min-height:auto;}
+    .categories{grid-template-columns:1fr 1fr;}
+    .action-tab{font-size:9.5px;}
+    .action-bar__icons{padding:0 10px; gap:12px;}
+    .order-info{flex-wrap:wrap; gap:12px;}
+  }
+</style>
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png"><meta name="theme-color" content="#072D59">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ACTION TAB BAR -->
+  <header class="action-bar">
+    <div class="action-tabs" id="actionTabs">
+      <!-- populated by JS: +Guest, Guest 1, Guest 2..., Comments, Mix, Modifiers -->
+    </div>
+    <div class="action-bar__spacer"></div>
+    <div class="action-bar__icons">
+      <button class="icon-btn" title="Delco orders" aria-label="Delco orders" onclick="window.location.href='delco-orders'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M8.5 17.5H14l-2-6H8"/><path d="M15 6h2.5l1 5.5"/><path d="M11 11.5 14 17.5"/><rect x="2.5" y="5" width="6" height="5" rx="1"/></svg>
+      </button>
+      <button class="icon-btn" title="Open customer display" aria-label="Open customer display" onclick="window.open('customer-display', 'mentorCustomerDisplay', 'width=900,height=650')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </button>
+      <button class="icon-btn" title="Menu" aria-label="Menu" onclick="window.location.href='menu'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button class="icon-btn" title="Lock" aria-label="Lock" onclick="window.location.href='/'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ORDER INFO BAR -->
+  <div class="order-info">
+    <button class="icon-btn" id="selectAllBtn" title="Select all items" aria-label="Select all items">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </button>
+    <div class="order-info__item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span><strong id="orderTime"></strong><span class="sub" id="orderTypeLabel"></span></span>
+    </div>
+    <div class="order-info__item" id="orderNumItem">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 4v16"/></svg>
+      <span><strong id="orderNumValue"></strong><span class="sub">Order #</span></span>
+    </div>
+    <div class="order-info__item" id="tableItem">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M4 12v6M20 12v6"/></svg>
+      <span><strong id="tableValue"></strong><span class="sub" id="tableLabel">Table</span></span>
+    </div>
+    <div class="order-info__item" id="phoneItem" style="display:none;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+      <span><strong id="phoneValue"></strong><span class="sub">Phone</span></span>
+    </div>
+    <div class="order-info__item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span><strong id="serverName"></strong><span class="sub">Server</span></span>
+    </div>
+    <button class="icon-btn" id="hideServedBtn" title="Hide served items" aria-label="Hide served items">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <div class="order-info__spacer"></div>
+    <div class="badge-count" id="guestCountBadge" title="Guests">1</div>
+    <button class="seat-pill" id="viewToggleBtn" title="Toggle grouping by courses">123</button>
+  </div>
+
+  <!-- MAIN 3-COLUMN LAYOUT -->
+  <main class="order-main">
+
+    <!-- COLUMN 1 — ORDER TICKET -->
+    <section class="ticket">
+      <div class="ticket__items" id="ticketItems">
+        <!-- populated by JS -->
+      </div>
+
+      <div class="ticket__totals" id="ticketTotals">
+        <!-- populated by JS -->
+      </div>
+
+      <div class="ticket__toolbar">
+        <button id="toolAdd" title="Add one"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="toolRemove" title="Remove one"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button id="toolQty" title="Set quantity"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="1"/><path d="M7 7v10M11 7v10M15 7v10"/></svg></button>
+        <button id="toolSplit" title="Move to another guest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg></button>
+        <button id="toolMore" title="More options"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+        <button class="danger" id="toolDelete" title="Delete"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+    </section>
+
+    <!-- COLUMN 2 — FULL MENU (nested groups -> subgroups -> items) -->
+    <section class="categories-col">
+      <div class="menu-nav">
+        <button id="menuBackBtn" title="Back one level" aria-label="Back one level">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="menu-nav__breadcrumb" id="menuBreadcrumb">All categories</span>
+        <button id="menuSearchBtn" title="Search products" aria-label="Search products">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button id="menuScanBtn" title="Scan a QR code or barcode" aria-label="Scan a QR code or barcode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h2v2h-2z"/></svg>
+        </button>
+        <button id="menuHomeBtn" title="Top level" aria-label="Top level">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V21H3Z"/></svg>
+        </button>
+      </div>
+      <div class="categories" id="categoriesGrid"></div>
+    </section>
+
+    <!-- COLUMN 3 — QUICK MENU -->
+    <section class="quick-menu" id="quickMenu">
+      <div class="quick-menu__tabs"></div>
+      <div class="quick-menu__grid as-menu" id="quickGrid">
+        <!-- tiles injected by JS -->
+      </div>
+      <div class="quick-pay" id="quickPay" hidden></div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM BAR -->
+  <footer class="bottombar">
+    <div class="bottombar__group">
+      <button onclick="window.location.href='orders'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        Back
+      </button>
+      <button onclick="window.location.href='take-out-orders'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 4 6v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4"/><path d="M4 6h16"/><path d="M9 10a3 3 0 0 0 6 0"/></svg>
+        Take Out Orders
+      </button>
+    </div>
+    <div class="bottombar__group">
+      <button>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l4 6-10 14L2 8Z"/></svg>
+        Banquet
+      </button>
+      <button id="btnCashRegister" title="Go to payment">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h4M7 16h4"/></svg>
+        Payment
+      </button>
+      <button id="btnGuestBill" title="Print the bill">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        Guest Bill
+      </button>
+      <button class="primary" id="btnSend" title="Send new items to the kitchen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        Send
+      </button>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ITEM DETAIL MODAL (tap-and-hold a menu item) -->
+<div class="modal-overlay" id="itemDetailOverlay">
+  <div class="modal-card">
+    <div class="modal-card__body">
+      <div class="detail-title" id="detailTitle">Item name</div>
+      <div class="detail-allergens" id="detailAllergens">Allergens: —</div>
+      <div class="detail-weight" id="detailWeight">Weight: —</div>
+      <div class="size-row" id="detailSizeRow" style="display:none;"></div>
+      <table class="nutrition-table" id="detailNutrition"></table>
+      <div class="detail-description" id="detailDescription"></div>
+    </div>
+    <div class="modal-card__footer">
+      <button id="detailCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODIFIER PICKER MODAL -->
+<div class="modal-overlay" id="modifierPickerOverlay">
+  <div class="modal-card">
+    <div class="modal-card__body">
+      <div class="detail-title" id="modifierItemTitle">Item name</div>
+      <div id="modifierGroups"></div>
+    </div>
+    <div class="modal-card__footer">
+      <button id="modifierAddBtn">Add to order</button>
+      <button class="cancel-btn" id="modifierCancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/scanner.js"></script>
+<script src="/assets/js/camera-scan.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+<script src="/assets/js/core/doc-viewer.js"></script>
+<script src="/assets/js/core/product-search.js"></script>
+<script src="/assets/js/core/toast.js"></script>
+<script src="/assets/js/core/pay-screen.js"></script>
+<script src="/assets/js/core/shift-open.js"></script>
+<script src="/assets/js/order-screen.js"></script>
+</body>
+</html>

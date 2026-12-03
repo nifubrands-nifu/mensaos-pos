@@ -1,0 +1,66 @@
+/* =========================================================
+   MENTOR POS — Design tokens
+   Palette derived from the Triccess Hospitality mark:
+   deep ink navy + sage green, extended with a warm gold
+   accent and two muted analogous tones for the dashboard.
+   ========================================================= */
+:root{
+  --navy-950:#070D22;
+  --navy-900:#072D59;
+  --navy-800:#0A3A70;
+  --navy-700:#0F4A86;
+  --sage-500:#DBF2FC;
+  --sage-600:#B9DDF0;
+  --sage-700:#2A6A9E;
+  --gold-500:#FD6E88;
+  --plum-700:#1A3A63;
+  --steel-700:#293A57;
+  --teal-700:#2E6E68;
+  --cream-050:#F3F9FC;
+  --cream-100:#E4F1F8;
+  --ink-900:#0B1633;
+  --ink-600:#4A5873;
+  --ink-400:#7A879E;
+  --line:rgba(7,45,89,0.08);
+  --line-dark:rgba(219,242,252,0.10);
+
+  --font-display:'Fraunces', 'Georgia', serif;
+  --font-body:'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+
+  --radius-sm:8px;
+  --radius-md:14px;
+  --radius-lg:22px;
+  --shadow-soft:0 10px 30px rgba(7,13,34,0.18);
+  --shadow-tile:0 2px 0 rgba(7,13,34,0.06);
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--ink-900);
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;}
+img{max-width:100%;display:block;}
+
+.visually-hidden{
+  position:absolute!important;
+  width:1px;height:1px;
+  overflow:hidden;clip:rect(0 0 0 0);
+  white-space:nowrap;
+}
+
+/* focus visibility across the app */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible{
+  outline:2px solid var(--gold-500);
+  outline-offset:2px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms!important; transition-duration:0.001ms!important;}
+}

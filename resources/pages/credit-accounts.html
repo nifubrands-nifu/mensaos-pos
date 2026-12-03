@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS POS — Credit accounts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  html,body{height:100%;}
+  body{background:var(--navy-800);}
+  .app{display:flex; flex-direction:column; height:100vh;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; background:var(--navy-950); color:var(--cream-050); padding:8px 18px; font-family:var(--font-mono); font-size:12px; letter-spacing:.03em; flex:0 0 auto;}
+  .topbar__brand{font-family:var(--font-display); font-weight:600; letter-spacing:.12em; color:var(--sage-500); font-size:15px;}
+  .topbar__meta{display:flex; align-items:center; gap:16px;}
+  .icon-btn{background:none; border:none; color:var(--cream-050); cursor:pointer; display:flex; align-items:center;}
+  .icon-btn:hover{color:var(--sage-500);}
+  .page-head{background:var(--surface,#fff); border-bottom:1px solid var(--line); padding:14px 20px; flex:0 0 auto;}
+  .page-head h1{margin:0; font-size:19px; color:var(--navy-950); font-weight:700;}
+  .page-head p{margin:4px 0 0; font-size:13px; color:var(--ink-600);}
+  .pl-main{flex:1; overflow-y:auto; padding:16px 20px; display:grid; gap:14px; align-content:start; grid-template-columns:repeat(auto-fill,minmax(380px,1fr));}
+  .pl-card{background:var(--surface,#fff); border-radius:10px; border:1px solid var(--line); padding:16px; display:flex; flex-direction:column; gap:10px;}
+  .pl-card h2{margin:0; font-size:16px; color:var(--navy-950);}
+  .pl-card small{color:var(--ink-600);}
+  .pl-head{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .badge{font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:99px; background:#E5E7EB; color:#374151; white-space:nowrap;}
+  .badge.on{background:#D1F0DC; color:#14602F;}
+  .badge.err{background:#F6D5D0; color:#8A2A1B;}
+  .badge.warn{background:#FCE9C4; color:#7A5300;}
+  .pl-form{display:grid; gap:8px;}
+  .pl-form label{display:grid; gap:3px; font-size:12.5px; color:var(--ink-600); font-weight:600;}
+  .pl-form input,.pl-form select{padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; font-family:inherit;}
+  .pl-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .pl-btn{border:1px solid var(--line); background:var(--surface,#fff); color:var(--navy-950); font-weight:600; font-size:13px; padding:8px 14px; border-radius:6px; cursor:pointer;}
+  .pl-btn:hover{background:var(--cream-100);}
+  .pl-btn.primary{background:var(--navy-900); color:#fff; border-color:var(--navy-900);}
+  .pl-btn[disabled]{opacity:.5; cursor:default;}
+  .pl-url{font-family:var(--font-mono); font-size:11.5px; word-break:break-all; background:var(--cream-100); padding:6px 8px; border-radius:6px;}
+  .pl-msg{font-size:13px; font-weight:600;}
+  .pl-msg.bad{color:#B42318;} .pl-msg.good{color:#14602F;}
+  .pl-problems{background:#FCE9C4; color:#5A3D00; padding:10px 14px; border-radius:8px; font-size:13px; margin:0 20px; display:none;}
+  .pl-main{grid-template-columns:repeat(auto-fit,minmax(360px,1fr));}
+  .kv{display:grid; grid-template-columns:1fr auto; gap:4px 12px; font-size:14px;}
+  .kv b{font-family:var(--font-mono);}
+  .kv .sep{grid-column:1/-1; border-top:1px solid var(--line); margin:4px 0;}
+  .tbl{width:100%; border-collapse:collapse; font-size:13px;}
+  .tbl th,.tbl td{padding:6px 4px; border-bottom:1px solid var(--line); text-align:left;}
+  .tbl td.n,.tbl th.n{text-align:right; font-family:var(--font-mono);}
+  .modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:50;}
+  .modal-card{background:var(--surface,#fff); border-radius:10px; width:min(420px,92vw); padding:18px; display:grid; gap:10px;}
+  .modal-card h3{margin:0; color:var(--navy-950);}
+  .modal-card label{display:grid; gap:3px; font-size:12.5px; color:var(--ink-600); font-weight:600;}
+  .modal-card input,.modal-card select,.pl-card input{padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; font-family:inherit;}
+  .pl-form textarea{padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:14px; resize:vertical;}
+  .pl-form .chk{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--navy-950);}
+  .badge.info{background:#DCE6F5; color:#1E3A66;}
+  @media (max-width:800px){ .nt-main{grid-template-columns:1fr;} }
+</style>
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png"><meta name="theme-color" content="#072D59">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <span class="topbar__brand"><img class="brand-logo-inline" src="/assets/brand/logo-horizontal-dark.png" alt="MensaOS"></span>
+    <div class="topbar__meta">
+      <button class="icon-btn" title="Banquets" aria-label="Banquets" onclick="window.location.href='banquets-reservations'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/></svg>
+      </button>
+      <button class="icon-btn" title="Menu" aria-label="Menu" onclick="window.location.href='menu'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button class="icon-btn" title="Lock" aria-label="Lock" onclick="window.location.href='/'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="page-head">
+    <h1>Credit accounts</h1>
+    <p>Companies can settle their bills later. Ask for an account, a manager approves it and sets the limit; then any bill (a banquet, say) can be put on it from the payment screen. Record the company's payments here.</p>
+  </div>
+  <main class="pl-main" id="cards"></main>
+</div>
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+<script src="/assets/js/core/toast.js"></script>
+<script src="/assets/js/credit-accounts.js"></script>
+</body>
+</html>

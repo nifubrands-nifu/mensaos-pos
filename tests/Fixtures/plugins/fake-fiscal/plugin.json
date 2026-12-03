@@ -1,0 +1,12 @@
+{
+  "id": "fake-fiscal",
+  "name": "Fake fiscal (tests only)",
+  "version": "1.0.0",
+  "type": "fiscal",
+  "class": "Plugins\\FakeFiscal\\FakeFiscal",
+  "namespace": "Plugins\\FakeFiscal\\",
+  "autoload": "src",
+  "description": "Test double.",
+  "config": [],
+  "actions": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": "zkteco-adms",
+  "name": "ZKTeco attendance readers",
+  "version": "1.0.0",
+  "type": "attendance",
+  "class": "Plugins\\ZktecoAdms\\ZktecoProvider",
+  "namespace": "Plugins\\ZktecoAdms\\",
+  "autoload": "src",
+  "description": "Receives clock-in and clock-out records pushed by ZKTeco readers (ADMS push protocol) and feeds them into attendance. Register each reader under Tools with its serial number and link staff to their enrolment numbers. PIN attendance works with or without this plugin. Not yet verified against physical hardware.",
+  "capabilities": ["push", "attendance"],
+  "config": [
+    {"key": "timezone", "label": "Reader time zone (the reader sends local time)", "type": "text", "default": "Africa/Nairobi"},
+    {"key": "in_codes", "label": "Reader status codes that mean clock-in", "type": "text", "default": "0,4"},
+    {"key": "out_codes", "label": "Reader status codes that mean clock-out", "type": "text", "default": "1,5"}
+  ],
+  "actions": []
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mentor POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/app.css">
+
+<!--
+  Vue 3 + Vue Router 4, global (UMD) builds via CDN — no npm, no
+  bundler, no build step. The browser fetches these two files the
+  same way it already fetches the Google Fonts above. This is what
+  makes "runs in the browser, no Electron, no build tooling" true:
+  drop this folder on any static/PHP host and it works.
+
+  If you need this to work fully offline, download these two files
+  once and point the src="" at your own copy instead of unpkg.
+-->
+<script src="/assets/js/csrf.js"></script>
+<script src="https://unpkg.com/vue@3.4.31/dist/vue.global.prod.js"></script>
+<script src="https://unpkg.com/vue-router@4.4.0/dist/vue-router.global.js"></script>
+</head>
+<body>
+
+<div id="app">
+  <!-- Fallback content shown only if Vue fails to load (e.g. no
+       internet reaching the CDN) so the page isn't just blank. -->
+  <noscript>This app requires JavaScript.</noscript>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

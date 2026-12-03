@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS POS — Dine-in Floor Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  html,body{height:100%;}
+  body{background:var(--navy-800);}
+
+  .app{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+  }
+
+  /* ---------- TOP BAR (shared app chrome) ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--navy-950);
+    color:var(--cream-050);
+    padding:8px 18px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:.03em;
+    flex:0 0 auto;
+  }
+  .topbar__brand{
+    font-family:var(--font-display);
+    font-weight:600;
+    letter-spacing:.12em;
+    color:var(--sage-500);
+    font-size:15px;
+  }
+  .topbar__meta{display:flex; align-items:center; gap:16px;}
+  .icon-btn{background:none; border:none; color:var(--cream-050); cursor:pointer; display:flex; align-items:center;}
+  .icon-btn:hover{color:var(--sage-500);}
+
+  /* ---------- BODY: sidebar + floor canvas ---------- */
+  .floor-body{
+    flex:1;
+    display:flex;
+    min-height:0;
+  }
+
+  /* SECTIONS SIDEBAR */
+  .sections{
+    flex:0 0 190px;
+    background:var(--navy-900);
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    border-right:1px solid var(--line-dark);
+  }
+  .section-btn{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:2px;
+    padding:16px 18px;
+    background:none;
+    border:none;
+    border-bottom:1px solid rgba(219,242,252,0.06);
+    color:var(--cream-050);
+    cursor:pointer;
+    text-align:left;
+  }
+  .section-btn__name{font-weight:600; font-size:14.5px; letter-spacing:.02em;}
+  .section-btn__count{font-size:11.5px; color:rgba(219,242,252,0.55);}
+  .section-btn:hover{background:var(--navy-700);}
+  .section-btn.is-active{background:var(--sage-500);}
+  .section-btn.is-active .section-btn__name{color:var(--navy-950);}
+  .section-btn.is-active .section-btn__count{color:rgba(7,13,34,0.7);}
+
+  /* FLOOR CANVAS */
+  .floor-wrap{
+    flex:1;
+    position:relative;
+    overflow:auto;
+    background:
+      radial-gradient(rgba(219,242,252,0.04) 1px, transparent 1px);
+    background-size:26px 26px;
+    background-color:var(--navy-800);
+  }
+  .floor-canvas{
+    position:relative;
+    width:100%;
+    height:100%;
+    min-height:560px;
+  }
+
+  /* TABLE TILE */
+  .table{
+    position:absolute;
+    transform:translate(-50%, -50%);
+    width:84px;
+    height:84px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1px;
+    background:var(--surface,#fff);
+    border:2px solid var(--ink-400);
+    color:var(--navy-950);
+    cursor:pointer;
+    border-radius:var(--radius-sm);
+    box-shadow:0 3px 10px rgba(0,0,0,0.25);
+    font-size:11px;
+    line-height:1.25;
+    text-align:center;
+    padding:4px;
+  }
+  .table--circle{border-radius:50%;}
+  .table__id{font-size:17px; font-weight:700;}
+  .table__meta{font-size:10px; opacity:.85;}
+  .table__tag{
+    position:absolute;
+    bottom:-9px;
+    left:50%; transform:translateX(-50%);
+    background:var(--sage-600);
+    color:#fff;
+    font-size:9.5px;
+    font-weight:600;
+    padding:2px 7px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .table__badge{
+    position:absolute;
+    top:-6px; right:-6px;
+    width:18px; height:18px;
+    border-radius:50%;
+    background:#C1443A;
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700;
+    border:2px solid var(--navy-800);
+  }
+  .table__br{
+    position:absolute;
+    bottom:-9px; right:-6px;
+    display:flex; align-items:center; gap:3px;
+    font-size:9.5px; font-weight:700;
+    padding:2px 6px;
+    border-radius:4px;
+    color:#fff;
+    white-space:nowrap;
+    box-shadow:0 2px 4px rgba(0,0,0,0.35);
+  }
+  .table__br b{font-weight:700;}
+  .table__br--green{background:var(--sage-600);}
+  .table__br--yellow{background:var(--gold-500); color:var(--navy-950);}
+  .table__br--red{background:#C1443A;}
+  .table__name{
+    position:absolute;
+    top:-22px;
+    left:50%; transform:translateX(-50%);
+    background:var(--navy-950);
+    color:var(--cream-050);
+    font-size:10px;
+    padding:2px 8px;
+    border-radius:4px;
+    white-space:nowrap;
+  }
+
+  /* status variants */
+  .table--available{background:var(--surface,#fff); border-color:var(--ink-400); color:var(--navy-950);}
+  .table--occupied{background:var(--sage-600); border-color:var(--sage-700); color:#fff;}
+  .table--flagged{background:var(--navy-900); border-color:var(--navy-950); color:var(--cream-050);}
+  .table--idle{background:var(--ink-400); border-color:var(--ink-600); color:#fff;}
+  .table--held{background:#5b6b8c; border:2px dashed #fff; color:#fff;}
+  .table--urgent{background:#C1443A; border-color:#8f2f27; color:#fff;}
+  /* Set by the server: a guest bill is printed (gold), or the kitchen has bumped everything (bright green). Must come last. */
+  .table--gold{background:#D9A520; border-color:#A67C00; color:#241a00;}
+  .table--green{background:#1FA85A; border-color:#0F7A3A; color:#fff;}
+  .table__tone{position:absolute; top:-9px; left:50%; transform:translateX(-50%); font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; background:var(--surface,#fff); color:#241a00; border:1px solid currentColor; border-radius:99px; padding:1px 7px; white-space:nowrap;}
+
+  .table:hover{filter:brightness(1.06); box-shadow:0 6px 16px rgba(0,0,0,0.32);}
+
+  /* ---------- BOTTOM BAR ---------- */
+  .bottombar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--navy-950);
+    color:var(--cream-050);
+    padding:10px 16px;
+    flex:0 0 auto;
+  }
+  .bottombar__group{display:flex; align-items:center; gap:22px;}
+  .bottombar button{
+    background:none; border:none;
+    color:var(--cream-050);
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-family:var(--font-body);
+    font-size:10.5px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    cursor:pointer;
+    opacity:.85;
+    position:relative;
+    padding:4px 8px;
+    border-radius:8px;
+  }
+  .bottombar button:hover{opacity:1;}
+  .bottombar button.is-active{background:var(--sage-500); color:var(--navy-950); opacity:1;}
+  .bottombar .count-pill{
+    position:absolute; top:-4px; right:-2px;
+    background:var(--gold-500); color:var(--navy-950);
+    font-size:9px; font-weight:700;
+    border-radius:999px; padding:1px 5px;
+  }
+
+  /* ---------- LEGEND ---------- */
+  .legend{
+    position:absolute;
+    top:14px; right:14px;
+    display:flex;
+    gap:14px;
+    background:rgba(7,13,34,0.7);
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:11px;
+    color:var(--cream-050);
+  }
+  .floor-tools{position:absolute; top:14px; right:14px; display:flex; gap:8px; z-index:5;}
+  .floor-tools button{min-height:44px; padding:0 18px; border-radius:999px; border:1px solid rgba(255,255,255,.35); background:rgba(7,13,34,.72); color:#fff; font:600 14px var(--font-body,inherit); cursor:pointer;}
+  .floor-tools button.is-active{background:var(--pink,#FD6E88); color:var(--ground,#070D22); border-color:var(--pink,#FD6E88);}
+
+  /* ---------- TABLE STATUS MODAL ---------- */
+  .st-modal{background:var(--surface,#fff); color:var(--navy-950,#072D59); width:min(560px,94vw); max-height:88vh; display:flex; flex-direction:column; border-radius:18px; overflow:hidden; box-shadow:0 24px 60px rgba(7,13,34,.45);}
+  .st-head{background:linear-gradient(135deg,#072D59,#0d4a8f); color:#fff; padding:18px 22px;}
+  .st-head h2{margin:0; font:700 20px var(--font-display,inherit);}
+  .st-head p{margin:4px 0 0; font-size:13px; opacity:.85;}
+  .st-cols{display:grid; grid-template-columns:1fr 64px 64px; gap:8px; padding:10px 22px 0; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#5d6b82; font-weight:700;}
+  .st-cols span:nth-child(n+2){text-align:center;}
+  .st-list{overflow-y:auto; padding:8px 14px 6px; display:grid; gap:6px;}
+  .st-row{display:grid; grid-template-columns:44px 1fr 64px 64px; gap:10px; align-items:center; padding:9px 8px; border-radius:12px;}
+  .st-row:nth-child(odd){background:#f3f7fb;}
+  .st-sw{width:36px; height:36px; border-radius:10px; border:2px solid rgba(0,0,0,.18);}
+  .st-sw.round{border-radius:50%;}
+  .st-name{font-weight:700; font-size:15px;}
+  .st-desc{font-size:12.5px; color:#5d6b82; margin-top:1px;}
+  .st-n{text-align:center; font:700 18px var(--font-display,inherit);}
+  .st-n.zero{color:#b4bdca; font-weight:500;}
+  .st-foot{padding:12px 22px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px;}
+  .st-foot small{color:#5d6b82; font-size:12.5px;}
+  .st-foot button{min-height:44px; padding:0 26px; border-radius:10px; border:0; background:var(--pink,#FD6E88); color:var(--ground,#070D22); font-weight:700; font-size:15px; cursor:pointer;}
+
+  @media (max-width: 760px){
+    .sections{flex:0 0 130px;}
+    .section-btn{padding:12px;}
+    .legend{display:none;}
+    .table{width:66px; height:66px;}
+    .table__id{font-size:14px;}
+  }
+
+  /* ---------- TABLE INFO MODAL ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(7,13,34,0.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    padding:24px;
+  }
+  .modal-overlay.is-open{display:flex;}
+
+  .table-modal{
+    width:100%;
+    max-width:760px;
+    max-height:90vh;
+    background:var(--navy-800);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 24px 60px rgba(0,0,0,0.5);
+  }
+  .table-modal__head{
+    padding:20px 24px 12px;
+  }
+  .table-modal__chips{
+    display:flex;
+    gap:10px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .chip{
+    position:relative;
+    width:52px; height:52px;
+    border-radius:var(--radius-sm);
+    border:2px solid transparent;
+    background:var(--navy-700);
+    color:#fff;
+    font-family:var(--font-mono);
+    font-weight:600;
+    font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .chip.is-selected{border-color:var(--gold-500);}
+  .chip--occupied{background:var(--sage-600);}
+  .chip--flagged{background:var(--navy-900);}
+  .chip--idle{background:var(--ink-400);}
+  .chip--urgent{background:#C1443A;}
+  .chip__badge{
+    position:absolute; top:-6px; right:-6px;
+    width:16px; height:16px; border-radius:50%;
+    background:#C1443A; color:#fff;
+    font-size:10px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--navy-800);
+  }
+
+  .table-modal__title{
+    color:var(--cream-050);
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:22px;
+  }
+
+  .table-modal__body{
+    flex:1;
+    overflow-y:auto;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0;
+    padding:6px 24px 20px;
+  }
+  .detail-list{display:flex; flex-direction:column; gap:14px; padding-right:20px;}
+  .detail-item .label{
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:rgba(219,242,252,0.45);
+    margin-bottom:3px;
+  }
+  .detail-item .value{
+    font-size:15px;
+    font-weight:600;
+    color:var(--cream-050);
+  }
+  .detail-item .value.is-muted{
+    font-weight:400;
+    font-style:italic;
+    color:rgba(219,242,252,0.35);
+  }
+
+  .issues-list{display:flex; flex-direction:column; gap:10px;}
+  .issue-card{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:var(--navy-700);
+    border-radius:var(--radius-sm);
+    padding:12px 16px;
+    color:var(--cream-050);
+    font-size:13.5px;
+  }
+  .issue-card svg{flex:0 0 auto; color:rgba(219,242,252,0.5);}
+  .no-issues{
+    color:rgba(219,242,252,0.45);
+    font-size:13.5px;
+    padding:12px 4px;
+  }
+
+  .table-modal__footer{
+    flex:0 0 auto;
+  }
+  .table-modal__footer button{
+    width:100%;
+    padding:16px;
+    background:var(--navy-950);
+    color:var(--cream-050);
+    border:none;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .table-modal__footer button:hover{background:#000;}
+
+  @media (max-width: 640px){
+    .table-modal__body{grid-template-columns:1fr;}
+    .detail-list{padding-right:0; margin-bottom:16px;}
+  }
+</style>
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png"><meta name="theme-color" content="#072D59">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <span class="topbar__brand"><img class="brand-logo-inline" src="/assets/brand/logo-horizontal-dark.png" alt="MensaOS"></span>
+    <div class="topbar__meta">
+      <button class="icon-btn" title="Delco orders" aria-label="Delco orders" onclick="window.location.href='delco-orders'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M8.5 17.5H14l-2-6H8"/><path d="M15 6h2.5l1 5.5"/><path d="M11 11.5 14 17.5"/><rect x="2.5" y="5" width="6" height="5" rx="1"/></svg>
+      </button>
+      <button class="icon-btn" title="Menu" aria-label="Menu" onclick="window.location.href='menu'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button class="icon-btn" title="Lock" aria-label="Lock" onclick="window.location.href='/'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="floor-body">
+
+    <!-- SECTIONS SIDEBAR -->
+    <nav class="sections" id="sections">
+      <!-- populated by JS -->
+    </nav>
+
+    <!-- FLOOR CANVAS -->
+    <div class="floor-wrap">
+      <div class="floor-tools">
+        <button type="button" id="chooseSeveralBtn">Choose several</button>
+        <button type="button" id="chooseSeveralOk" hidden>OK</button>
+      </div>
+      <div class="floor-canvas" id="floorCanvas">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TABLE STATUS (colour key) MODAL -->
+  <div class="modal-overlay" id="statusOverlay">
+    <div class="st-modal" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+      <div class="st-head"><h2 id="stTitle">Table status</h2><p>What each colour on the floor plan means, and how many tables are in it right now.</p></div>
+      <div class="st-cols"><span>Status</span><span id="stColSection">Here</span><span>All</span></div>
+      <div class="st-list" id="stList"></div>
+      <div class="st-foot"><small>Tap a table to open it. Hold it for details.</small><button type="button" id="stClose">Close</button></div>
+    </div>
+  </div>
+
+  <!-- TABLE INFO MODAL -->
+  <div class="modal-overlay" id="tableModalOverlay">
+    <div class="table-modal">
+      <div class="table-modal__head">
+        <div class="table-modal__chips" id="modalChips"></div>
+        <div class="table-modal__title">TABLE NO. <span id="modalTableId"></span></div>
+      </div>
+      <div class="table-modal__body">
+        <div class="detail-list" id="modalDetails"></div>
+        <div class="issues-list" id="modalIssues"></div>
+      </div>
+      <div class="table-modal__footer">
+        <button id="modalCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bottombar">
+    <div class="bottombar__group">
+      <button onclick="window.location.href='orders'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        Back
+      </button>
+      <button type="button" id="tableColorBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        Table Color
+      </button>
+    </div>
+    <div class="bottombar__group">
+      <button class="is-active">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Floor Plan
+      </button>
+      <button onclick="window.location.href='all-tables'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v7"/><path d="M9 21v-4h6v4"/></svg>
+        All Tables
+      </button>
+      <button onclick="window.location.href='by-waiter'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        By Waiter
+      </button>
+      <button onclick="window.location.href='tabs'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v4H4z"/><path d="M4 13h10v6H4z"/><path d="M17 13h3v6h-3z"/></svg>
+        Tabs
+      </button>
+      <button id="reservationsBtn" onclick="window.location.href='banquets-reservations'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Reservations
+        <span class="count-pill" id="reservationCount" hidden>0</span>
+      </button>
+    </div>
+  </footer>
+
+</div>
+
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/core/floor-chrome.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+<script src="/assets/js/core/guest-prompt.js"></script>
+<script src="/assets/js/core/toast.js"></script>
+<script src="/assets/js/core/flash.js"></script>
+<script src="/assets/js/order-view-permissions.js"></script>
+<script src="/assets/js/dine-in.js"></script>
+</body>
+</html>

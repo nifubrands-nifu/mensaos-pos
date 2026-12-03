@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS POS — Floor layout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  html,body{height:100%;} body{background:var(--navy-800);}
+  .app{display:flex;flex-direction:column;height:100vh;}
+  .top{display:flex;align-items:center;gap:12px;background:var(--navy-950);color:#fff;padding:10px 16px;flex-wrap:wrap;}
+  .top h1{font-family:'Space Grotesk',serif;font-size:20px;margin:0;font-weight:600;flex:1;}
+  .top a,.top button{color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:8px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:none;min-height:38px;}
+  .top .primary{background:var(--gold-500);color:var(--navy-950);} .top button:disabled{opacity:.4;cursor:not-allowed;}
+  .dirty{background:#8a4b10;color:#fff;padding:6px 16px;font-size:13px;display:none;} .dirty.on{display:block;}
+  .main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 300px;gap:10px;padding:10px;}
+  @media(max-width:900px){.main{grid-template-columns:1fr;overflow:auto;}}
+  .stage{background:var(--surface,#fff);border-radius:12px;display:flex;flex-direction:column;min-height:0;}
+  .tabs{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center;}
+  .tab{border:0;background:var(--cream-100);border-radius:8px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--navy-900);} .tab[aria-selected=true]{background:var(--navy-900);color:#fff;}
+  .canvaswrap{flex:1;min-height:0;padding:10px;display:flex;}
+  .canvas{position:relative;flex:1;background:
+     linear-gradient(to right,rgba(0,0,0,.05) 1px,transparent 1px) 0 0/5% 100%,linear-gradient(to bottom,rgba(0,0,0,.05) 1px,transparent 1px) 0 0/100% 8%,var(--cream-100);
+     border:1px solid var(--line);border-radius:10px;touch-action:none;min-height:340px;overflow:hidden;}
+  .t{position:absolute;transform:translate(-50%,-50%);min-width:54px;min-height:54px;border:2px solid var(--navy-900);background:var(--surface,#fff);color:var(--navy-900);font:700 13px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;user-select:none;touch-action:none;border-radius:10px;padding:2px 6px;}
+  .t.circle{border-radius:50%;min-width:60px;min-height:60px;} .t small{font-weight:500;font-size:11px;} .t.busy{border-style:dashed;} .t.sel{background:var(--navy-900);color:#fff;border-color:var(--gold-500);box-shadow:0 0 0 3px rgba(253,110,136,.5);}
+  .t.moved:not(.sel){border-color:var(--gold-500);} .t.drag{cursor:grabbing;z-index:5;opacity:.9;} .t:focus-visible{outline:3px solid var(--gold-500);outline-offset:2px;}
+  .side{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0;}
+  .panel{background:var(--surface,#fff);border-radius:12px;padding:12px 14px;} .panel h2{margin:0 0 8px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-600);}
+  .panel label{display:block;font-weight:600;font-size:13px;margin:8px 0 3px;} .panel input,.panel select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit;}
+  .b{border:0;border-radius:8px;padding:8px 12px;font:600 13px Inter,sans-serif;cursor:pointer;background:var(--cream-100);color:var(--navy-900);min-height:38px;} .b.go{background:var(--navy-900);color:#fff;} .b.warn{background:#fde2de;color:#a4281b;} .b:disabled{opacity:.45;cursor:not-allowed;}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;} .muted{color:var(--ink-600);font-size:13px;}
+  .setup{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);} .setup.cur .nm{font-weight:700;} .setup.cur .nm::after{content:' · current';color:var(--sage-700);font-weight:600;}
+  .hint{padding:6px 12px;font-size:12px;color:var(--ink-600);}
+</style>
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png"><meta name="theme-color" content="#072D59">
+</head>
+<body>
+<div class="app">
+  <div class="top"><a href="/menu">‹ Menu</a><h1>Floor layout</h1>
+    <label class="muted" style="color:#fff"><input type="checkbox" id="snap" checked> Snap to grid</label>
+    <button id="discard" disabled>Discard changes</button><button class="primary" id="save" disabled>Save changes</button></div>
+  <div class="dirty" id="dirty" role="status">You have unsaved changes to <span id="dn">0</span> table(s).</div>
+  <div class="main">
+    <section class="stage" aria-label="Floor plan"><div class="tabs" id="tabs" role="tablist"></div>
+      <div class="hint">Drag a table to move it. With a table selected, the arrow keys nudge it (hold Shift for bigger steps). Dashed tables have an order open; moving them is safe.</div>
+      <div class="canvaswrap"><div class="canvas" id="canvas"></div></div></section>
+    <aside class="side">
+      <div class="panel"><h2>Selected table</h2><div id="sel"><p class="muted">Select a table to see it, then drag it into place.</p></div></div>
+      <div class="panel"><h2>Sections and tables</h2><p class="muted">These come from the Back Office. Change them there and this till picks them up on the next sync.</p></div>
+      <div class="panel"><h2>Layout setups</h2><p class="muted">Save the floor as it is now (for example “Lunch” or “Wedding”) and bring it back with one tap.</p><div id="setups"></div>
+        <div class="acts"><button class="b go" id="saveSetup">Save current as…</button></div></div>
+    </aside>
+  </div>
+</div>
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/core/toast.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+<script src="/assets/js/floor-layout.js"></script>
+</body>
+</html>

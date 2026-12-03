@@ -1,0 +1,15 @@
+{
+  "id": "mensaos-loyalty",
+  "name": "MensaOS Loyalty",
+  "version": "1.0.0",
+  "type": "loyalty",
+  "class": "Plugins\\MensaosLoyalty\\MensaosLoyaltyProvider",
+  "namespace": "Plugins\\MensaosLoyalty\\",
+  "autoload": "src",
+  "description": "Recognises guests by the one-time QR code in their loyalty app and applies the Back Office's loyalty campaigns to the order: discounts, bonus points, gifts and messages. Points and rules live in the Back Office; the till only asks. Needs a connection to the Back Office for identifying a guest and quoting an offer; closing an order never needs one.",
+  "capabilities": ["loyalty", "qr"],
+  "config": [
+    {"key": "auto_apply", "label": "Apply the guest's offers as soon as the guest is identified", "type": "boolean", "default": true}
+  ],
+  "actions": []
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MensaOS Clock</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#072D59">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="clock.css">
+<script src="/assets/js/csrf.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <section class="card">
+    <h1>Mensa<span>OS</span> Clock</h1>
+    <p class="time" id="time">--:--</p>
+    <p class="date" id="date"></p>
+    <div id="pad">
+      <p class="prompt" id="prompt">Enter your PIN</p>
+      <div class="dots" id="dots"></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div id="me" hidden></div>
+  </section>
+  <aside class="card here"><h2>Here now <small id="count"></small></h2><ul id="here"></ul></aside>
+</main>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: '/clock/' }).catch(function () {});</script>
+<div id="mgr" class="mgr" hidden></div>
+<script src="manage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

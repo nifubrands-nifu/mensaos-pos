@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><title>MensaOS POS setup</title>
+<style>body{font:16px system-ui;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#f4f5f7;margin:0}.card{background:#fff;padding:32px;border-radius:14px;max-width:520px;box-shadow:0 2px 12px #0002}
+button{display:block;width:100%;text-align:left;padding:16px;margin-top:14px;font:inherit;border:1px solid #bbb;border-radius:10px;background:#fff;cursor:pointer}button:hover{border-color:#1a73e8}small{display:block;color:#555;margin-top:4px}</style></head>
+<body><div class="card"><h1>Set up this till</h1><p>Is this the main till of the restaurant, or another till that joins it?</p>
+<button onclick="desktop.setRole('primary')"><b>Main till</b><small>Holds the restaurant's data. Connects to the cloud. Phones and other tills connect to it.</small></button>
+<button onclick="desktop.setRole('backup')"><b>Backup till</b><small>Another till that also keeps a copy of the main till, so it can take over if the main till breaks.</small></button>
+<button onclick="desktop.setRole('client')"><b>Another till</b><small>Joins the main till on the restaurant network. Needs the main till switched on.</small></button></div></body></html>

@@ -1,0 +1,15 @@
+{
+  "id": "mpesa-c2b",
+  "name": "M-Pesa Paybill / Till (guest pays)",
+  "version": "1.0.0",
+  "type": "payment",
+  "class": "Plugins\\MpesaC2b\\C2bProvider",
+  "namespace": "Plugins\\MpesaC2b\\",
+  "autoload": "src",
+  "description": "The guest pays the paybill or till number from their own phone, with the account number shown on the screen. The till finds the payment through the Back Office. Needs the Back Office connection and M-Pesa set up there.",
+  "capabilities": ["async"],
+  "config": [
+    {"key": "account_prefix", "label": "Account number prefix (letters shown before the payment number)", "type": "text", "default": "P"}
+  ],
+  "actions": []
+}

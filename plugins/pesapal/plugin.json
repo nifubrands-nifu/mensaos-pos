@@ -1,0 +1,22 @@
+{
+  "id": "pesapal",
+  "name": "Pesapal (Card and M-Pesa)",
+  "version": "1.0.0",
+  "type": "payment",
+  "class": "Plugins\\Pesapal\\PesapalProvider",
+  "namespace": "Plugins\\Pesapal\\",
+  "autoload": "src",
+  "description": "Pesapal v3 hosted checkout: cards, M-Pesa and other methods. The cashier shows the guest a payment link; the POS confirms once Pesapal does.",
+  "capabilities": ["async", "webhook", "link"],
+  "config": [
+    {"key": "environment", "label": "Environment", "type": "select", "options": ["sandbox", "live"], "default": "sandbox", "required": true},
+    {"key": "consumer_key", "label": "Consumer key", "type": "secret", "required": true},
+    {"key": "consumer_secret", "label": "Consumer secret", "type": "secret", "required": true},
+    {"key": "ipn_id", "label": "IPN id (use the Register IPN button)", "type": "text"},
+    {"key": "callback_base_url", "label": "Public address of this POS (https, reachable by Pesapal)", "type": "url"},
+    {"key": "notify_email", "label": "Fallback guest email (Pesapal requires an email or phone)", "type": "text", "default": "guest@example.com"}
+  ],
+  "actions": [
+    {"id": "register_ipn", "label": "Register IPN"}
+  ]
+}

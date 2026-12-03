@@ -1,0 +1,22 @@
+{
+  "id": "airtel-money",
+  "name": "Airtel Money",
+  "version": "1.0.0",
+  "type": "payment",
+  "class": "Plugins\\AirtelMoney\\AirtelProvider",
+  "namespace": "Plugins\\AirtelMoney\\",
+  "autoload": "src",
+  "description": "Airtel Money collection through the Airtel Africa Open API. The guest gets a prompt on their phone.",
+  "capabilities": ["async", "webhook"],
+  "config": [
+    {"key": "environment", "label": "Environment", "type": "select", "options": ["sandbox", "live"], "default": "sandbox", "required": true},
+    {"key": "client_id", "label": "Client id", "type": "secret", "required": true},
+    {"key": "client_secret", "label": "Client secret", "type": "secret", "required": true},
+    {"key": "country", "label": "Country code (e.g. KE, UG, TZ)", "type": "text", "default": "KE", "required": true},
+    {"key": "currency", "label": "Currency (e.g. KES, UGX, TZS)", "type": "text", "default": "KES", "required": true},
+    {"key": "dial_code", "label": "Country dial code without + (e.g. 254)", "type": "text", "default": "254", "required": true},
+    {"key": "payments_path", "label": "Collection path (change only if Airtel gives you another)", "type": "text", "default": "/merchant/v2/payments/"},
+    {"key": "callback_base_url", "label": "Public address of this POS (https, reachable by Airtel)", "type": "url"}
+  ],
+  "actions": []
+}

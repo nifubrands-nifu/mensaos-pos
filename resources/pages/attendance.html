@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS POS — Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  /* Attendance device: identify, clock in / out, show status. Nothing else. */
+  body{background:var(--navy-950);}
+  .att{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;}
+  .att-card{
+    width:100%;max-width:420px;background:var(--cream-050);border-radius:18px;
+    padding:32px 28px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);
+  }
+  .att-brand{font-family:var(--font-display);font-weight:700;font-size:40px;letter-spacing:-.01em;color:var(--navy-900);margin:0;}
+  .att-title{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-600);margin:2px 0 14px;}
+  .att-time{font-family:var(--font-mono);font-size:30px;color:var(--ink-900);margin:0;}
+  .att-date{font-size:13px;color:var(--ink-600);margin:0 0 20px;}
+  .att-prompt{min-height:42px;font-size:14.5px;color:var(--ink-600);margin:0 0 14px;}
+  .att-prompt.is-error{color:#B0452E;}
+  .att-prompt.is-ok{color:var(--teal-700);font-weight:600;}
+  .pin-dots{display:flex;justify-content:center;gap:10px;height:14px;margin-bottom:20px;}
+  .pin-dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink-400);display:block;}
+  .pin-dots i.filled{background:var(--sage-600);border-color:var(--sage-600);}
+  .keypad{display:grid;grid-template-columns:repeat(3,64px);gap:14px;justify-content:center;}
+  .key{
+    width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--surface,#fff);
+    font-family:var(--font-mono);font-size:20px;color:var(--ink-900);cursor:pointer;
+    transition:background .12s ease,transform .08s ease;
+  }
+  .key:hover{background:var(--cream-100);}
+  .key:active{transform:scale(.94);background:var(--sage-500);color:var(--navy-950);}
+  .key:disabled{opacity:.5;cursor:not-allowed;}
+  .key--ghost{border:none;background:transparent;color:var(--ink-400);}
+  .key:focus-visible,.btn:focus-visible,.att-link:focus-visible{outline:2px solid var(--sage-700);outline-offset:2px;}
+
+  .who{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px;}
+  .who .avatar{
+    width:46px;height:46px;border-radius:50%;background:var(--sage-600);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;
+  }
+  .who .name{font-family:var(--font-display);font-size:24px;font-weight:600;color:var(--ink-900);}
+  .state{
+    display:inline-block;margin:8px 0 6px;padding:5px 12px;border-radius:999px;font-size:12px;
+    font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  }
+  .state--in{background:#DCEBE2;color:var(--teal-700);}
+  .state--out{background:#EDE8DA;color:var(--ink-600);}
+  .since{font-size:13px;color:var(--ink-600);margin:0 0 8px;}
+  .note{font-size:13px;color:#8A5A12;background:#F7EBCF;border-radius:8px;padding:8px 12px;margin:10px 0 0;}
+  .actions{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+  .btn{
+    width:100%;padding:15px 20px;border-radius:999px;border:none;font-family:var(--font-body);
+    font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;
+  }
+  .btn--primary{background:var(--pink);color:var(--ground);}
+  .btn--primary:hover{background:var(--pink-600);}
+  .btn--out{background:var(--ink-900);color:var(--cream-050);}
+  .btn--ghost{background:transparent;color:var(--ink-600);border:1px solid var(--line);}
+  .btn:disabled{opacity:.55;cursor:not-allowed;}
+  .att-foot{margin-top:22px;font-size:12px;color:var(--ink-400);}
+  .att-link{color:var(--sage-700);text-decoration:none;font-weight:600;}
+  .att-link:hover{text-decoration:underline;}
+  [hidden]{display:none !important;}
+  @media (max-width:380px){
+    .keypad{grid-template-columns:repeat(3,56px);}
+    .key{width:56px;height:56px;}
+  }
+</style>
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png"><meta name="theme-color" content="#072D59">
+</head>
+<body>
+<main class="att">
+  <section class="att-card" aria-labelledby="attTitle">
+    <h1 class="att-brand">Mensa<span style="color:var(--pink)">OS</span></h1>
+    <p class="att-title" id="attTitle">Attendance</p>
+    <p class="att-time" id="attTime">--:--</p>
+    <p class="att-date" id="attDate">&nbsp;</p>
+
+    <!-- Step 1: identify -->
+    <div id="stepPin">
+      <p class="att-prompt" id="attPrompt" role="status" aria-live="polite">Enter your PIN to clock in or out</p>
+      <div class="pin-dots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="keypad" id="keypad">
+        <button class="key" data-key="1">1</button>
+        <button class="key" data-key="2">2</button>
+        <button class="key" data-key="3">3</button>
+        <button class="key" data-key="4">4</button>
+        <button class="key" data-key="5">5</button>
+        <button class="key" data-key="6">6</button>
+        <button class="key" data-key="7">7</button>
+        <button class="key" data-key="8">8</button>
+        <button class="key" data-key="9">9</button>
+        <button class="key key--ghost" data-key="clear" aria-label="Clear">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <button class="key" data-key="0">0</button>
+        <button class="key key--ghost" data-key="back" aria-label="Backspace">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M18 9l-6 6M12 9l6 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: confirm what to do -->
+    <div id="stepAction" hidden>
+      <div class="who"><span class="avatar" id="whoAvatar">?</span><span class="name" id="whoName"></span></div>
+      <span class="state" id="whoState"></span>
+      <p class="since" id="whoSince"></p>
+      <p class="note" id="whoNote" hidden></p>
+      <div class="actions">
+        <button class="btn btn--primary" id="btnIn" hidden>Clock in</button>
+        <button class="btn btn--out" id="btnOut" hidden>Clock out</button>
+        <button class="btn btn--ghost" id="btnCancel">Cancel</button>
+      </div>
+    </div>
+
+    <p class="att-foot">Clocked in? Go to the <a class="att-link" href="/">POS sign-in</a></p>
+  </section>
+</main>
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+<script src="/assets/js/attendance.js"></script>
+</body>
+</html>

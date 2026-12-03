@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS POS — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  body{background:var(--navy-950);}
+
+  .login-screen{
+    display:flex;
+    min-height:100vh;
+    width:100%;
+    overflow:hidden;
+  }
+
+  /* ---------- LEFT: replaceable hero image + schedule ---------- */
+  .login-hero{
+    position:relative;
+    flex:1 1 58%;
+    min-width:0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(219,242,252,0.35), transparent 45%),
+      radial-gradient(circle at 75% 70%, rgba(253,110,136,0.20), transparent 40%),
+      var(--navy-900);
+    /* REPLACE-ME: swap this element's background-image for a real photo,
+       e.g. background-image:url('assets/img/hero.jpg'); background-size:cover; background-position:center; */
+    display:flex;
+    align-items:flex-start;
+    justify-content:flex-start;
+  }
+  .hero-logo{position:absolute; top:34px; left:38px; height:44px; width:auto; z-index:2;}
+  .login-hero__art{
+    position:absolute; inset:0;
+    opacity:0.9;
+  }
+  .login-hero__caption{
+    position:absolute;
+    bottom:28px; left:32px;
+    color:var(--line-dark);
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:rgba(219,242,252,0.55);
+  }
+
+  .schedule-stack{
+    position:relative;
+    z-index:2;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:28px;
+    max-width:340px;
+  }
+  .schedule-card{
+    display:flex;
+    background:rgba(7,45,89,0.72);
+    backdrop-filter:blur(6px);
+    border-radius:var(--radius-sm);
+    overflow:hidden;
+    box-shadow:var(--shadow-soft);
+    border:1px solid var(--line-dark);
+  }
+  .schedule-card__bar{width:6px; flex:0 0 6px;}
+  .schedule-card--reserve .schedule-card__bar{background:var(--gold-500);}
+  .schedule-card--banquet .schedule-card__bar{background:var(--sage-500);}
+  .schedule-card--note .schedule-card__bar{background:#7F95B8;}
+  .schedule-card--caution .schedule-card__bar{background:var(--gold-500);}
+  .schedule-card--warning{background:rgba(176,69,42,0.85);}
+  .schedule-card--warning .schedule-card__bar{background:var(--surface,#fff);}
+  .schedule-card__warning-msg{
+    font-size:11px; font-weight:700; letter-spacing:.03em;
+    text-transform:uppercase; color:#fff; margin-top:2px;
+  }
+  .schedule-card__body{padding:10px 14px; color:var(--cream-050); min-width:0;}
+  .schedule-card__title{font-size:14px; font-weight:700; letter-spacing:.01em; overflow-wrap:anywhere;}
+  #licenseNote.is-warn{color:#B0452E; font-weight:600;}
+  .schedule-card__time{
+    font-family:var(--font-mono);
+    font-size:15px;
+    font-weight:500;
+    letter-spacing:.02em;
+  }
+  .schedule-card__meta{
+    margin-top:2px;
+    font-size:12.5px;
+    color:rgba(219,242,252,0.72);
+  }
+
+  .power-btn{
+    position:absolute;
+    left:24px; bottom:24px;
+    z-index:2;
+    width:40px; height:40px;
+    border-radius:50%;
+    border:1px solid var(--line-dark);
+    background:rgba(7,45,89,0.55);
+    color:var(--cream-050);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .power-btn:hover{background:rgba(7,45,89,0.85);}
+
+  /* ---------- RIGHT: sign-in panel ---------- */
+  .login-panel{
+    flex:1 1 42%;
+    max-width:460px;
+    min-width:320px;
+    background:var(--cream-050);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:40px 32px;
+    position:relative;
+  }
+  .alt-link{background:none;border:none;color:var(--sage-700);font:600 13px var(--font-body);cursor:pointer;margin-top:14px;text-decoration:underline;}
+  .pw-form{display:grid;gap:10px;width:100%;max-width:300px;margin-top:10px;}
+  .pw-form label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink-600);}
+  .pw-form input{padding:11px 12px;border:1px solid var(--line-dark,#D8D5C8);border-radius:8px;font:500 15px var(--font-body);background:#fff;}
+  .pw-msg{min-height:18px;font-size:13px;font-weight:600;color:#B0452E;}
+  body.pw-mode .pin-dots,body.pw-mode .keypad-wrap,body.pw-mode #loginBtn{display:none;}
+  .brand{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:52px;
+    letter-spacing:-.01em;
+    color:var(--navy-900);
+    margin:0 0 6px 0;
+  }
+  .brand span{color:var(--pink);}
+  .brand-logo{display:block;max-width:220px;max-height:90px;object-fit:contain;margin:0 auto 8px;}
+  .login-sub{
+    color:var(--ink-600);
+    font-size:14.5px;
+    margin:0 0 28px 0;
+    text-align:center;
+  }
+
+  .keypad-wrap{
+    display:flex;
+    align-items:flex-end;
+    gap:18px;
+  }
+  .keypad{
+    display:grid;
+    grid-template-columns:repeat(3, 64px);
+    gap:14px;
+  }
+  .key{
+    width:64px; height:64px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--surface,#fff);
+    font-family:var(--font-mono);
+    font-size:20px;
+    color:var(--ink-900);
+    cursor:pointer;
+    transition:background .12s ease, transform .08s ease;
+  }
+  .key:hover{background:var(--cream-100);}
+  .key:active{transform:scale(0.94); background:var(--sage-500); color:var(--navy-950);}
+  .key--ghost{border:none; background:transparent; color:var(--ink-400);}
+  .key--ghost:hover{background:var(--cream-100); color:var(--ink-900);}
+  .key--clear{color:var(--ink-600);}
+
+  .pin-dots{
+    display:flex; gap:10px;
+    height:14px;
+    margin-bottom:22px;
+  }
+  .pin-dots i{
+    width:10px; height:10px; border-radius:50%;
+    border:1.5px solid var(--ink-400);
+    display:block;
+  }
+  .pin-dots i.filled{background:var(--sage-600); border-color:var(--sage-600);}
+
+  .login-btn{
+    width:100%;
+    max-width:230px;
+    margin-top:22px;
+    padding:14px 20px;
+    border-radius:999px;
+    border:none;
+    background:var(--ink-400);
+    color:var(--cream-050);
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    cursor:not-allowed;
+    opacity:.55;
+    transition:background .15s ease, opacity .15s ease, transform .08s ease;
+  }
+  .login-btn.is-ready{
+    background:var(--pink); color:var(--ground);
+    cursor:pointer;
+    opacity:1;
+  }
+  .login-btn.is-ready:hover{background:var(--pink-600);}
+  .login-btn.is-ready:active{transform:scale(0.97);}
+
+  .login-footer{
+    position:absolute;
+    bottom:22px; left:0; right:0;
+    display:flex;
+    justify-content:space-between;
+    padding:0 32px;
+    font-size:11.5px;
+    color:var(--ink-400);
+  }
+  .lang-select{
+    background:none; border:none;
+    color:var(--ink-400);
+    font-size:11.5px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+
+  @media (max-width: 860px){
+    .login-hero{display:none;}
+    .login-panel{max-width:none; flex:1 1 100%;}
+  }
+  @media (max-width: 380px){
+    .keypad{grid-template-columns:repeat(3, 56px);}
+    .key{width:56px; height:56px;}
+    .brand{font-size:42px;}
+  }
+</style>
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png"><meta name="theme-color" content="#072D59">
+</head>
+<body>
+
+<div class="login-screen">
+
+  <!-- LEFT: replaceable hero panel -->
+  <section class="login-hero">
+    <svg class="login-hero__art" aria-hidden="true" viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#0A3A70"/>
+          <stop offset="1" stop-color="#070D22"/>
+        </linearGradient>
+      </defs>
+      <rect width="900" height="1000" fill="url(#g1)"/>
+      <!-- brand motif: crimson dot and rings from the MensaOS mark -->
+      <g opacity="0.9">
+        <polygon points="120,860 460,860 380,940 40,940" fill="#DBF2FC"/>
+        <polygon points="500,120 720,120 660,190 440,190" fill="#FD6E88" opacity="0.85"/>
+      </g>
+      <g fill="none" stroke="#DBF2FC" stroke-opacity="0.35" stroke-width="1.5">
+        <circle cx="720" cy="300" r="120"/>
+        <circle cx="720" cy="300" r="170"/>
+        <circle cx="150" cy="520" r="60"/>
+      </g>
+      <g fill="#FD6E88" fill-opacity="0.6">
+        <circle cx="620" cy="620" r="5"/>
+        <circle cx="660" cy="700" r="5"/>
+        <circle cx="590" cy="740" r="5"/>
+      </g>
+    </svg>
+    <img class="hero-logo" src="/assets/brand/logo-horizontal-dark.png" alt="MensaOS">
+    <!-- Filled from api/notices/login: announcements, today's bookings, late arrivals, licence. Nothing is hard coded here. -->
+    <div class="schedule-stack" id="noticeStack" role="status" aria-live="polite"></div>
+    <div class="login-hero__caption">Image area — replace with your venue photo</div>
+    <button class="power-btn" title="Power" aria-label="Power options">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v9"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
+    </button>
+  </section>
+
+  <!-- RIGHT: sign-in panel -->
+  <section class="login-panel">
+    <img id="brandLogo" class="brand-logo" alt="" hidden>
+    <h1 class="brand" id="brandText">Mensa<span>OS</span></h1>
+    <p class="login-sub" id="pinPrompt">To sign in, enter your PIN</p>
+
+    <div class="pin-dots" id="pinDots" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </div>
+
+    <div class="keypad-wrap">
+      <div class="keypad" id="keypad">
+        <button class="key" data-key="1">1</button>
+        <button class="key" data-key="2">2</button>
+        <button class="key" data-key="3">3</button>
+        <button class="key" data-key="4">4</button>
+        <button class="key" data-key="5">5</button>
+        <button class="key" data-key="6">6</button>
+        <button class="key" data-key="7">7</button>
+        <button class="key" data-key="8">8</button>
+        <button class="key" data-key="9">9</button>
+        <button class="key key--ghost" data-key="back" aria-label="Backspace">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M18 9l-6 6M12 9l6 6"/></svg>
+        </button>
+        <button class="key" data-key="0">0</button>
+        <button class="key key--ghost key--clear" data-key="clear" aria-label="Clear">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button class="login-btn" id="loginBtn" disabled>Login</button>
+
+
+    <footer class="login-footer">
+      <select class="lang-select" aria-label="Language">
+        <option>English</option>
+        <option>Deutsch</option>
+        <option>Español</option>
+      </select>
+      <span id="licenseNote" hidden></span>
+    </footer>
+  </section>
+
+</div>
+
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+<script src="/assets/js/login-admin.js" defer></script>
+<script src="/assets/js/login.js"></script>
+</body>
+</html>

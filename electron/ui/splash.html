@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MensaOS POS</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#072D59;color:#fff;font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#0b3d78 0%,#072D59 55%,#070D22 100%);-webkit-app-region:drag}
+  .mark{width:84px;height:84px;margin-bottom:18px}
+  h1{margin:0;font-size:34px;letter-spacing:.5px;font-weight:700}
+  h1 b{color:#FD6E88;font-weight:700}
+  .sub{margin:6px 0 34px;color:#DBF2FC;opacity:.85;font-size:14px;letter-spacing:2px;text-transform:uppercase}
+  .bar{width:300px;height:4px;border-radius:4px;background:rgba(219,242,252,.18);overflow:hidden}
+  .bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#DBF2FC,#FD6E88);animation:run 1.4s ease-in-out infinite}
+  @keyframes run{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
+  #msg{margin-top:16px;height:18px;font-size:13px;color:#DBF2FC;opacity:.9}
+  .ver{position:absolute;bottom:12px;font-size:11px;opacity:.5}
+  @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+</style></head>
+<body>
+  <svg class="mark" viewBox="0 0 84 84" aria-hidden="true"><rect x="2" y="2" width="80" height="80" rx="20" fill="#DBF2FC"/><path d="M20 62V24l22 26 22-26v38" fill="none" stroke="#072D59" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="64" cy="22" r="6" fill="#FD6E88"/></svg>
+  <h1>Mensa<b>OS</b> POS</h1>
+  <div class="sub">Point of sale</div>
+  <div class="bar" role="progressbar" aria-label="Starting"><i></i></div>
+  <div id="msg">Starting…</div>
+  <div class="ver" id="ver"></div>
+  <script>
+    window.setStatus = function (t) { document.getElementById('msg').textContent = t; };
+    window.setVersion = function (t) { document.getElementById('ver').textContent = t; };
+  </script>
+</body></html>

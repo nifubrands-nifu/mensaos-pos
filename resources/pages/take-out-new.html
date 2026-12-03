@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS POS — New Take Out Order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  html,body{height:100%;}
+  body{background:var(--navy-950);}
+
+  .app{display:flex; flex-direction:column; height:100vh;}
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--navy-950); color:var(--cream-050);
+    padding:8px 18px; font-family:var(--font-mono); font-size:12px; flex:0 0 auto;
+  }
+  .topbar__brand{font-family:var(--font-display); font-weight:600; letter-spacing:.12em; color:var(--sage-500); font-size:15px;}
+  .icon-btn{background:none; border:none; color:var(--cream-050); cursor:pointer; display:flex; align-items:center;}
+  .icon-btn:hover{color:var(--sage-500);}
+
+  .stage{
+    flex:1; display:flex; align-items:center; justify-content:center; padding:24px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(219,242,252,0.06), transparent 45%),
+      var(--navy-800);
+  }
+
+  .form-card{
+    width:100%; max-width:460px;
+    background:var(--cream-050);
+    border-radius:var(--radius-lg);
+    box-shadow:0 24px 60px rgba(0,0,0,0.4);
+    overflow:hidden;
+  }
+  .form-card__head{
+    padding:26px 30px 6px;
+    text-align:center;
+  }
+  .form-card__icon{
+    width:56px; height:56px; border-radius:50%;
+    background:var(--sage-500); color:var(--navy-950);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 14px;
+  }
+  .form-card__title{font-family:var(--font-display); font-weight:600; font-size:22px; color:var(--navy-950);}
+  .form-card__sub{color:var(--ink-600); font-size:13.5px; margin-top:4px;}
+
+  .form-card__body{padding:22px 30px 6px;}
+  .field{margin-bottom:18px;}
+  .field label{
+    display:block; font-size:11.5px; font-weight:600; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--ink-600); margin-bottom:6px;
+  }
+  .field input{
+    width:100%; padding:13px 14px; border-radius:10px;
+    border:1.5px solid var(--line); background:var(--surface,#fff); color:var(--navy-950);
+    font-size:16px; font-family:inherit;
+  }
+  .field input:focus{outline:none; border-color:var(--sage-500);}
+  .field-error{color:#B0452E; font-size:12px; margin-top:5px; display:none;}
+  .field.has-error input{border-color:#C1443A;}
+  .field.has-error .field-error{display:block;}
+
+  .form-card__footer{
+    display:flex; flex-direction:column; gap:10px;
+    padding:20px 30px 28px;
+  }
+  .btn-primary{
+    background:var(--pink); color:var(--ground); border:none; border-radius:10px;
+    padding:15px; font-size:15px; font-weight:700; letter-spacing:.02em; cursor:pointer;
+  }
+  .btn-primary:hover{background:var(--pink-600);}
+  .btn-secondary{
+    background:none; border:none; color:var(--ink-600); font-size:13.5px; cursor:pointer; padding:6px;
+  }
+  .btn-secondary:hover{color:var(--navy-950);}
+</style>
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png"><meta name="theme-color" content="#072D59">
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <span class="topbar__brand"><img class="brand-logo-inline" src="/assets/brand/logo-horizontal-dark.png" alt="MensaOS"></span>
+    <button class="icon-btn" title="Lock" aria-label="Lock" onclick="window.location.href='/'">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    </button>
+  </header>
+
+  <main class="stage">
+    <form class="form-card" id="takeOutForm">
+      <div class="form-card__head">
+        <div class="form-card__icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 4 6v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4"/><path d="M4 6h16"/><path d="M9 10a3 3 0 0 0 6 0"/></svg>
+        </div>
+        <div class="form-card__title">New Take Out Order</div>
+        <div class="form-card__sub">This opens a named order — just like a bar tab — under the customer's name.</div>
+      </div>
+
+      <div class="form-card__body">
+        <div class="field" id="nameField">
+          <label for="customerName">Customer name</label>
+          <input id="customerName" placeholder="e.g. Jamie Rivera" autocomplete="off">
+          <div class="field-error">Customer name is required.</div>
+        </div>
+        <div class="field" id="phoneField">
+          <label for="customerPhone">Phone number</label>
+          <input id="customerPhone" placeholder="e.g. +1 415 555 0100" autocomplete="off" inputmode="tel">
+          <div class="field-error">Phone number is required.</div>
+        </div>
+      </div>
+
+      <div class="form-card__footer">
+        <button type="submit" class="btn-primary">Start Order</button>
+        <button type="button" class="btn-secondary" onclick="window.location.href='orders'">Cancel</button>
+      </div>
+    </form>
+  </main>
+</div>
+
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+<script src="/assets/js/take-out-new.js"></script>
+</body>
+</html>

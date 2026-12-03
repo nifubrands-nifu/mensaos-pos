@@ -1,0 +1,815 @@
+{
+  "price_lists": [
+    {
+      "code": "standard",
+      "name": "Standard",
+      "default": true,
+      "priority": 0
+    }
+  ],
+  "size_scales": [
+    {
+      "code": "drink3",
+      "name": "Drink sizes",
+      "sizes": [
+        {
+          "name": "Small"
+        },
+        {
+          "name": "Medium",
+          "default": true
+        },
+        {
+          "name": "Large"
+        }
+      ]
+    },
+    {
+      "code": "pizza3",
+      "name": "Pizza sizes",
+      "sizes": [
+        {
+          "name": "30 cm"
+        },
+        {
+          "name": "45 cm",
+          "default": true
+        },
+        {
+          "name": "60 cm"
+        }
+      ]
+    }
+  ],
+  "modifier_groups": [
+    {
+      "code": "preparation",
+      "title": "Preparation",
+      "min": 0,
+      "max": null,
+      "options": [
+        {
+          "name": "Gluten-free dough",
+          "price": 0
+        }
+      ]
+    },
+    {
+      "code": "toppings",
+      "title": "Toppings",
+      "min": 0,
+      "max": null,
+      "options": [
+        {
+          "name": "Cheddar",
+          "price": 0.5
+        },
+        {
+          "name": "Parmesan",
+          "price": 0.6
+        },
+        {
+          "name": "Basil",
+          "price": 0.2
+        },
+        {
+          "name": "Tomatoes",
+          "price": 0.15
+        }
+      ]
+    },
+    {
+      "code": "crust",
+      "title": "Crust",
+      "min": 0,
+      "max": 1,
+      "options": [
+        {
+          "name": "Thin crust",
+          "price": 0,
+          "blocked_sizes": [
+            "pizza3/30 cm"
+          ]
+        },
+        {
+          "name": "Stuffed crust",
+          "price": 1.5
+        }
+      ]
+    },
+    {
+      "code": "requests",
+      "title": "Requests",
+      "min": 0,
+      "max": null,
+      "optional_for_all": true,
+      "options": [
+        {
+          "name": "No salt",
+          "price": 0
+        },
+        {
+          "name": "Hotter",
+          "price": 0
+        },
+        {
+          "name": "On one plate",
+          "price": 0
+        }
+      ]
+    },
+    {
+      "code": "burger-ingredients",
+      "title": "Ingredients",
+      "min": 0,
+      "max": null,
+      "options": [
+        {
+          "name": "Beef patty",
+          "default_qty": 1,
+          "max_qty": 2,
+          "price": 2.5,
+          "ingredient": "beef",
+          "ingredient_qty": 0.15
+        },
+        {
+          "name": "Onion",
+          "default_qty": 1,
+          "ingredient": "onion",
+          "ingredient_qty": 0.02
+        },
+        {
+          "name": "Mustard",
+          "default_qty": 1,
+          "ingredient": "mustard",
+          "ingredient_qty": 0.01
+        },
+        {
+          "name": "Ketchup",
+          "default_qty": 1,
+          "ingredient": "ketchup",
+          "ingredient_qty": 0.01
+        },
+        {
+          "name": "Fish",
+          "max_qty": 2,
+          "price": 3,
+          "ingredient": "fish",
+          "ingredient_qty": 0.12
+        },
+        {
+          "name": "Mayonnaise",
+          "max_qty": 2,
+          "price": 0.5,
+          "ingredient": "mayo",
+          "ingredient_qty": 0.02
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "sku": "margherita-pizza",
+      "name": "Margherita Pizza",
+      "icon": "pizza",
+      "course": "Main",
+      "allergen": false,
+      "prices": {
+        "standard": {
+          "30 cm": 9,
+          "45 cm": 11,
+          "60 cm": 14
+        }
+      },
+      "modifier_groups": [
+        "preparation",
+        "toppings",
+        "crust"
+      ],
+      "size_scale": "pizza3",
+      "scheme": "pizza",
+      "splittable": true
+    },
+    {
+      "sku": "herb-roasted-ribs",
+      "name": "Herb Roasted Ribs",
+      "icon": "meat",
+      "course": "Main",
+      "allergen": true,
+      "prices": {
+        "standard": 16
+      }
+    },
+    {
+      "sku": "gingerbread-cookies",
+      "name": "Gingerbread Cookies",
+      "icon": "cookie",
+      "course": "Dessert",
+      "allergen": false,
+      "prices": {
+        "standard": 5
+      }
+    },
+    {
+      "sku": "pepperoni-pizza",
+      "name": "Pepperoni Pizza",
+      "icon": "pizza",
+      "course": "Main",
+      "allergen": false,
+      "prices": {
+        "standard": {
+          "30 cm": 10,
+          "45 cm": 12,
+          "60 cm": 15
+        }
+      },
+      "size_scale": "pizza3",
+      "scheme": "pizza",
+      "splittable": true,
+      "modifier_groups": [
+        "toppings",
+        "crust"
+      ]
+    },
+    {
+      "sku": "grilled-chops",
+      "name": "Grilled Chops",
+      "icon": "meat",
+      "course": "Main",
+      "allergen": true,
+      "prices": {
+        "standard": 15
+      }
+    },
+    {
+      "sku": "lemon-cake",
+      "name": "Lemon Cake",
+      "icon": "cake",
+      "course": "Dessert",
+      "allergen": true,
+      "prices": {
+        "standard": 6
+      }
+    },
+    {
+      "sku": "bbq-pizza",
+      "name": "BBQ Pizza",
+      "icon": "pizza",
+      "course": "Main",
+      "allergen": false,
+      "prices": {
+        "standard": {
+          "30 cm": 11,
+          "45 cm": 13,
+          "60 cm": 16
+        }
+      },
+      "size_scale": "pizza3",
+      "scheme": "pizza",
+      "splittable": true,
+      "modifier_groups": [
+        "toppings",
+        "crust"
+      ]
+    },
+    {
+      "sku": "craft-ale",
+      "name": "Craft Ale",
+      "icon": "drink",
+      "course": "Beverages",
+      "allergen": false,
+      "prices": {
+        "standard": 4
+      }
+    },
+    {
+      "sku": "berry-wine",
+      "name": "Berry Wine",
+      "icon": "wine",
+      "course": "Beverages",
+      "allergen": false,
+      "prices": {
+        "standard": 7
+      }
+    },
+    {
+      "sku": "four-cheese-pizza",
+      "name": "Four-Cheese Pizza",
+      "icon": "pizza",
+      "course": "Main",
+      "allergen": true,
+      "prices": {
+        "standard": {
+          "30 cm": 11,
+          "45 cm": 13,
+          "60 cm": 16
+        }
+      },
+      "size_scale": "pizza3",
+      "scheme": "pizza",
+      "splittable": true,
+      "modifier_groups": [
+        "toppings",
+        "crust"
+      ]
+    },
+    {
+      "sku": "goats-milk",
+      "name": "Goat's Milk",
+      "icon": "milk",
+      "course": "Beverages",
+      "allergen": true,
+      "prices": {
+        "standard": 3
+      }
+    },
+    {
+      "sku": "rose-tea",
+      "name": "Rose Tea",
+      "icon": "tea",
+      "course": "Beverages",
+      "allergen": true,
+      "prices": {
+        "standard": 4
+      }
+    },
+    {
+      "sku": "clam-chowder",
+      "name": "Clam Chowder",
+      "icon": "soup",
+      "course": "Starters",
+      "allergen": true,
+      "prices": {
+        "standard": 12
+      }
+    },
+    {
+      "sku": "barley-coffee",
+      "name": "Barley Coffee",
+      "icon": "tea",
+      "course": "Beverages",
+      "allergen": true,
+      "prices": {
+        "standard": {
+          "Small": 3.5,
+          "Medium": 4.0,
+          "Large": 4.5
+        }
+      },
+      "allergens": [
+        "Milk"
+      ],
+      "weight": "0.31 kg",
+      "size_scale": "drink3",
+      "nutrition": {
+        "calories": [
+          96.16,
+          295.2
+        ],
+        "proteins": [
+          4.41,
+          13.54
+        ],
+        "fats": [
+          3.94,
+          12.08
+        ],
+        "carbs": [
+          10.77,
+          33.07
+        ]
+      },
+      "description": "Beloved espresso-based hot coffee drink made with layering of espresso, steamed milk, and milk foam on top. The taste can be described as creamy, smooth, and balanced."
+    },
+    {
+      "sku": "coleslaw",
+      "name": "Coleslaw",
+      "icon": "salad",
+      "course": "Starters",
+      "allergen": false,
+      "prices": {
+        "standard": 2
+      }
+    },
+    {
+      "sku": "smoked-brisket",
+      "name": "Smoked Brisket",
+      "icon": "meat",
+      "course": "Main",
+      "allergen": true,
+      "prices": {
+        "standard": 18
+      }
+    },
+    {
+      "sku": "charred-flatbread",
+      "name": "Charred Flatbread",
+      "icon": "pizza",
+      "course": "Starters",
+      "allergen": false,
+      "prices": {
+        "standard": 9
+      }
+    },
+    {
+      "sku": "roasted-vegetables",
+      "name": "Roasted Vegetables",
+      "icon": "salad",
+      "course": "Starters",
+      "allergen": false,
+      "prices": {
+        "standard": 8
+      }
+    },
+    {
+      "sku": "wood-fired-chicken",
+      "name": "Wood-Fired Chicken",
+      "icon": "meat",
+      "course": "Main",
+      "allergen": false,
+      "prices": {
+        "standard": 15
+      }
+    },
+    {
+      "sku": "berry-tart",
+      "name": "Berry Tart",
+      "icon": "cake",
+      "course": "Dessert",
+      "allergen": false,
+      "prices": {
+        "standard": 6
+      }
+    },
+    {
+      "sku": "honey-cookies",
+      "name": "Honey Cookies",
+      "icon": "cookie",
+      "course": "Dessert",
+      "allergen": false,
+      "prices": {
+        "standard": 4
+      }
+    },
+    {
+      "sku": "delivery-fee",
+      "name": "Delivery Fee",
+      "icon": "drink",
+      "course": "Fees",
+      "allergen": false,
+      "prices": {
+        "standard": 3.5
+      }
+    },
+    {
+      "sku": "blackberry-wine",
+      "name": "Blackberry Wine",
+      "icon": "wine",
+      "course": "Beverages",
+      "allergen": false,
+      "prices": {
+        "standard": 5.75
+      }
+    },
+    {
+      "sku": "sour-goats-milk",
+      "name": "Sour Goat's Milk",
+      "icon": "milk",
+      "course": "Beverages",
+      "allergen": true,
+      "prices": {
+        "standard": 3
+      }
+    },
+    {
+      "sku": "dusk-rose-tea",
+      "name": "Dusk Rose Tea",
+      "icon": "tea",
+      "course": "Beverages",
+      "allergen": true,
+      "prices": {
+        "standard": 4
+      }
+    },
+    {
+      "sku": "cutlery",
+      "name": "Set of Cutlery",
+      "icon": "salad",
+      "course": "Services",
+      "allergen": false,
+      "prices": {
+        "standard": 0
+      }
+    },
+    {
+      "sku": "gift-wrap",
+      "name": "Gift Wrap",
+      "icon": "cake",
+      "course": "Services",
+      "allergen": false,
+      "prices": {
+        "standard": 2
+      }
+    },
+    {
+      "sku": "extra-napkins",
+      "name": "Extra Napkins",
+      "icon": "salad",
+      "course": "Services",
+      "allergen": false,
+      "prices": {
+        "standard": 0
+      }
+    },
+    {
+      "sku": "gift-card-10",
+      "name": "€10 Gift Card",
+      "icon": "drink",
+      "course": "Gift Cards",
+      "allergen": false,
+      "prices": {
+        "standard": 10
+      }
+    },
+    {
+      "sku": "gift-card-25",
+      "name": "€25 Gift Card",
+      "icon": "drink",
+      "course": "Gift Cards",
+      "allergen": false,
+      "prices": {
+        "standard": 25
+      }
+    },
+    {
+      "sku": "gift-card-50",
+      "name": "€50 Gift Card",
+      "icon": "drink",
+      "course": "Gift Cards",
+      "allergen": false,
+      "prices": {
+        "standard": 50
+      }
+    },
+    {
+      "sku": "classic-burger",
+      "name": "Classic Burger",
+      "icon": "burger",
+      "course": "Main",
+      "allergen": false,
+      "prices": {
+        "standard": 12
+      },
+      "modifier_groups": [
+        "burger-ingredients",
+        "requests"
+      ],
+      "recipe": [
+        {
+          "ingredient": "bun",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "sku": "salad-by-weight",
+      "name": "Salad by Weight",
+      "icon": "salad",
+      "course": "Starters",
+      "allergen": false,
+      "prices": {
+        "standard": 18
+      },
+      "weighed": true,
+      "recipe": [
+        {
+          "ingredient": "salad",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "sku": "steak-by-weight",
+      "name": "Steak by Weight",
+      "icon": "steak",
+      "course": "Main",
+      "allergen": false,
+      "prices": {
+        "standard": 24
+      },
+      "weighed": true,
+      "adjust_weight": true,
+      "recipe": [
+        {
+          "ingredient": "beef",
+          "qty": 1
+        }
+      ]
+    }
+  ],
+  "tree": [
+    {
+      "item": "delivery-fee"
+    },
+    {
+      "code": "desserts",
+      "name": "Desserts",
+      "color": "#5B2A86",
+      "items": [
+        "gingerbread-cookies",
+        "lemon-cake",
+        "berry-tart",
+        "honey-cookies"
+      ]
+    },
+    {
+      "code": "wood-fired",
+      "name": "Wood-Fired",
+      "color": "#C2571A",
+      "items": [
+        "smoked-brisket",
+        "charred-flatbread",
+        "roasted-vegetables",
+        "wood-fired-chicken",
+        "classic-burger"
+      ]
+    },
+    {
+      "code": "drinks",
+      "name": "Drinks",
+      "color": "#1FBE8C",
+      "children": [
+        {
+          "code": "alcoholic",
+          "name": "Alcoholic",
+          "items": [
+            "craft-ale",
+            "berry-wine",
+            "blackberry-wine"
+          ]
+        },
+        {
+          "code": "non-alcoholic",
+          "name": "Non-Alcoholic",
+          "items": [
+            "sour-goats-milk",
+            "barley-coffee",
+            "dusk-rose-tea"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "services",
+      "name": "Services",
+      "color": "#1E2FBE",
+      "items": [
+        "cutlery",
+        "gift-wrap",
+        "extra-napkins"
+      ]
+    },
+    {
+      "code": "gift-cards",
+      "name": "Gift Cards",
+      "color": "#E03C3C",
+      "items": [
+        "gift-card-10",
+        "gift-card-25",
+        "gift-card-50"
+      ]
+    },
+    {
+      "code": "buffet",
+      "name": "Buffet",
+      "color": "#7A8B2E",
+      "items": [
+        "salad-by-weight",
+        "steak-by-weight"
+      ]
+    },
+    {
+      "code": "chefs-picks",
+      "name": "Chef's Picks",
+      "color": "#F2F1EA",
+      "light": true,
+      "items": [
+        "margherita-pizza",
+        "herb-roasted-ribs",
+        "gingerbread-cookies",
+        "pepperoni-pizza",
+        "grilled-chops",
+        "lemon-cake",
+        "bbq-pizza",
+        "craft-ale",
+        "berry-wine",
+        "four-cheese-pizza",
+        "goats-milk",
+        "rose-tea",
+        "clam-chowder",
+        "barley-coffee",
+        "coleslaw"
+      ]
+    }
+  ],
+  "quick_menus": [
+    {
+      "code": "chefs-picks",
+      "name": "Chef's Picks",
+      "items": [
+        "margherita-pizza",
+        "herb-roasted-ribs",
+        "gingerbread-cookies",
+        "pepperoni-pizza",
+        "grilled-chops",
+        "lemon-cake",
+        "bbq-pizza",
+        "craft-ale",
+        "berry-wine",
+        "four-cheese-pizza",
+        "goats-milk",
+        "rose-tea",
+        "clam-chowder",
+        "barley-coffee",
+        "coleslaw"
+      ]
+    },
+    {
+      "code": "wood-fired",
+      "name": "Wood-Fired",
+      "items": [
+        "smoked-brisket",
+        "charred-flatbread",
+        "roasted-vegetables",
+        "wood-fired-chicken",
+        "classic-burger"
+      ]
+    },
+    {
+      "code": "sweets",
+      "name": "Sweets",
+      "items": [
+        "gingerbread-cookies",
+        "lemon-cake",
+        "berry-tart",
+        "honey-cookies"
+      ]
+    }
+  ],
+  "ingredients": [
+    {
+      "code": "bun",
+      "name": "Burger bun",
+      "unit": "pc"
+    },
+    {
+      "code": "beef",
+      "name": "Beef",
+      "unit": "kg"
+    },
+    {
+      "code": "onion",
+      "name": "Onion",
+      "unit": "kg"
+    },
+    {
+      "code": "mustard",
+      "name": "Mustard",
+      "unit": "kg"
+    },
+    {
+      "code": "ketchup",
+      "name": "Ketchup",
+      "unit": "kg"
+    },
+    {
+      "code": "fish",
+      "name": "Fish fillet",
+      "unit": "kg"
+    },
+    {
+      "code": "mayo",
+      "name": "Mayonnaise",
+      "unit": "kg"
+    },
+    {
+      "code": "salad",
+      "name": "Salad mix",
+      "unit": "kg"
+    },
+    {
+      "code": "plate",
+      "name": "Plate",
+      "unit": "pc",
+      "container": true,
+      "tare_kg": 0.25
+    },
+    {
+      "code": "bowl",
+      "name": "Bowl",
+      "unit": "pc",
+      "container": true,
+      "tare_kg": 0.15
+    }
+  ]
+}

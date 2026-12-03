@@ -1,0 +1,15 @@
+{
+  "id": "mpesa-qr",
+  "name": "M-Pesa QR (guest scans)",
+  "version": "1.0.0",
+  "type": "payment",
+  "class": "Plugins\\MpesaQr\\QrProvider",
+  "namespace": "Plugins\\MpesaQr\\",
+  "autoload": "src",
+  "description": "Shows a Safaricom M-Pesa QR code with the amount filled in. The guest scans it in the M-PESA app and pays; the till finds the payment through the Back Office. Needs the Back Office connection with M-Pesa and QR switched on there.",
+  "capabilities": ["async"],
+  "config": [
+    {"key": "account_prefix", "label": "Reference prefix (letters before the payment number)", "type": "text", "default": "P"}
+  ],
+  "actions": []
+}

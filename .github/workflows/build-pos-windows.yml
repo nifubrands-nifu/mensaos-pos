@@ -1,0 +1,33 @@
+name: Build MensaOS POS (Windows installer)
+on:
+  workflow_dispatch:
+  push:
+    tags: ['pos-v*']
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, fileinfo, gd, mbstring, openssl, pdo_sqlite, sqlite3, zip, intl
+          tools: composer
+        env:
+          phpts: nts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the installer
+        shell: pwsh
+        env:
+          POS_UPDATE_URL: ${{ secrets.POS_UPDATE_URL }}
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          $php = Split-Path (Get-Command php).Source
+          ./electron/build-windows.ps1 -Php $php -Out "$env:GITHUB_WORKSPACE\installer"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MensaOS-POS-Setup
+          path: installer/*.exe

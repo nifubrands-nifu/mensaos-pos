@@ -1,0 +1,29 @@
+:root{--navy:#072D59;--seal:#DBF2FC;--pink:#FD6E88;--ground:#070D22;--line:rgba(219,242,252,.18);--ok:#3FB37F;--warn:#F2B34C;--late:#E5484D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--seal);font:16px Inter,system-ui,sans-serif;min-height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--navy);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.brand{font:700 20px 'Space Grotesk',system-ui,sans-serif}.brand i{font-style:normal;color:var(--pink)}
+.tabs{display:flex;gap:6px}.tabs button,.btn{border:1px solid var(--line);background:transparent;color:var(--seal);border-radius:999px;padding:8px 16px;font:600 14px Inter,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--seal);color:var(--navy)}.btn.pink{background:var(--pink);color:var(--ground);border-color:var(--pink)}.btn.seal{background:var(--seal);color:var(--navy)}.btn.sm{padding:6px 12px;font-size:13px}
+.chip{padding:4px 12px;border-radius:999px;background:rgba(219,242,252,.12);font-size:13px}.sp{flex:1}
+.offline{background:var(--late);color:#fff;text-align:center;padding:8px;font-weight:600}
+.wrap{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+.empty{grid-column:1/-1;text-align:center;padding:60px 10px;color:rgba(219,242,252,.6);font-size:20px}
+.card{background:rgba(219,242,252,.07);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card.warn{border-color:var(--warn)}.card.late{border-color:var(--late);box-shadow:0 0 0 1px var(--late)}
+.head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(219,242,252,.08)}
+.head b{font:700 18px 'Space Grotesk',sans-serif}.head small{color:rgba(219,242,252,.65);display:block;font-size:12px}
+.timer{font:700 20px ui-monospace,monospace}.warn .timer{color:var(--warn)}.late .timer{color:var(--late)}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--pink);color:var(--ground);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-left:6px}
+.lines{padding:6px 14px}.line{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.line:first-child{border-top:none}
+.line input{width:20px;height:20px;accent-color:var(--pink)}.line .q{font:700 16px ui-monospace,monospace;min-width:28px}.line small{color:rgba(219,242,252,.6)}
+.foot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}.foot .btn{flex:1;padding:12px;border-radius:10px}
+.step{padding:14px}.step h3{margin:0 0 8px;font:700 15px 'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:rgba(219,242,252,.75)}
+.chips span{display:inline-block;margin:0 8px 8px 0;background:var(--seal);color:var(--navy);border-radius:10px;padding:8px 14px;font:700 17px ui-monospace,monospace}.chips small{display:block;font:500 12px Inter,sans-serif;color:#44566e}
+.cols{display:grid;gap:12px}.col{background:rgba(219,242,252,.06);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:90px}.col .h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:rgba(219,242,252,.7);margin-bottom:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50}
+.box{background:var(--navy);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(340px,92vw);text-align:center}.box h3{margin:0 0 4px;font:700 20px 'Space Grotesk',sans-serif}
+.lbl{color:rgba(219,242,252,.7);font-size:13px;margin:0 0 10px}.dots{height:18px;letter-spacing:6px;font-size:20px;margin-bottom:6px}.err{color:#FF9AA8;min-height:20px;font-size:14px}
+.keys{display:grid;grid-template-columns:repeat(3,64px);gap:12px;justify-content:center;margin-top:8px}.keys button{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:rgba(219,242,252,.08);color:var(--seal);font:600 21px ui-monospace,monospace;cursor:pointer}
+.keys button:active{background:var(--seal);color:var(--navy)}.keys .g{background:none;border:none;font-size:13px;color:rgba(219,242,252,.7)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--seal);color:var(--navy);padding:10px 20px;border-radius:999px;font-weight:700;z-index:60}

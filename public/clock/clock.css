@@ -1,0 +1,38 @@
+:root{--navy:#072D59;--seal:#DBF2FC;--pink:#FD6E88;--ground:#070D22;--ink:#0b1b33;--mute:#5b6b82;--ok:#1d7a4f;--bad:#b0452e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px Inter,system-ui,sans-serif;min-height:100vh}
+.wrap{display:grid;grid-template-columns:minmax(300px,420px) minmax(240px,320px);gap:20px;justify-content:center;align-items:start;padding:24px 16px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--seal);border-radius:18px;padding:26px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+h1{font:700 34px 'Space Grotesk',system-ui,sans-serif;color:var(--navy);margin:0 0 6px}h1 span{color:var(--pink)}
+h2{font:700 15px 'Space Grotesk',system-ui,sans-serif;color:var(--navy);margin:0 0 10px;text-align:left}h2 small{color:var(--mute);font-weight:500}
+.time{font:600 34px ui-monospace,Menlo,monospace;margin:4px 0 0}.date{color:var(--mute);margin:0 0 16px;font-size:14px}
+.prompt{min-height:40px;color:var(--mute);margin:0 0 10px}.prompt.err{color:var(--bad)}.prompt.ok{color:var(--ok);font-weight:600}
+.dots{display:flex;gap:10px;justify-content:center;height:14px;margin-bottom:18px}.dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--mute)}.dots i.f{background:var(--navy);border-color:var(--navy)}
+.keys{display:grid;grid-template-columns:repeat(3,70px);gap:14px;justify-content:center}
+.keys button{width:70px;height:70px;border-radius:50%;border:1px solid #b9d6e3;background:#fff;font:600 22px ui-monospace,monospace;color:var(--ink);cursor:pointer}
+.keys button:active{background:var(--navy);color:#fff}.keys .ghost{background:none;border:none;color:var(--mute);font-size:14px}
+.who{font:700 24px 'Space Grotesk',sans-serif;margin:0}.state{display:inline-block;margin:8px 0;padding:5px 12px;border-radius:999px;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.in{background:#cdeedd;color:var(--ok)}.out{background:#e4e8ee;color:var(--mute)}.brk{background:#ffe3bf;color:#8a5a12}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.btn{border:none;border-radius:999px;padding:15px;font:700 14px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.btn.p{background:var(--pink);color:var(--ground)}.btn.d{background:var(--navy);color:#fff}.btn.g{background:none;border:1px solid #9cc3d4;color:var(--navy)}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.note{background:#f7ebcf;color:#8a5a12;border-radius:8px;padding:8px 12px;font-size:13px;margin-top:10px}
+.here ul{list-style:none;margin:0;padding:0;text-align:left}.here li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #b9d6e3;font-size:14px}.here li small{color:var(--mute)}.here .b{color:#8a5a12}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}td,th{padding:6px 4px;border-top:1px solid #b9d6e3;text-align:right}td:first-child,th:first-child{text-align:left}
+
+/* Manage attendance (managers with ATTENDANCE_* rights) */
+.mgr{position:fixed;inset:0;background:#070D22;color:#DBF2FC;overflow:auto;padding:16px;z-index:20;font-family:Inter,system-ui,sans-serif}
+.mgr h2{font-family:'Space Grotesk',Inter,sans-serif;margin:0 0 8px}
+.mgr .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.mgr button,.mgr select,.mgr input{background:#0d1b3d;color:#DBF2FC;border:1px solid #1d3a6b;border-radius:8px;padding:8px 12px;font:inherit}
+.mgr button.on{background:#FD6E88;color:#070D22;border-color:#FD6E88}
+.mgr button.p{background:#DBF2FC;color:#072D59;font-weight:600}
+.mgr table{width:100%;border-collapse:collapse;font-size:14px}
+.mgr th{text-align:left;color:#8fb3d9;font-weight:500;padding:6px;border-bottom:1px solid #1d3a6b}
+.mgr td{padding:8px 6px;border-bottom:1px solid #142a52;vertical-align:top}
+.mgr .acc{color:#6ee7a8}.mgr .opn{color:#fcd34d}.mgr .prb{color:#FD6E88}.mgr small{color:#8fb3d9}
+.mgr .msg{padding:8px 12px;border-radius:8px;background:#142a52;margin-bottom:10px}.mgr .msg.err{background:#4a1626;color:#ffd0d8}
+.mgr dialog{background:#0d1b3d;color:#DBF2FC;border:1px solid #1d3a6b;border-radius:12px;padding:16px;max-width:420px}
+.mgr dialog label{display:block;margin:8px 0 2px;color:#8fb3d9}.mgr dialog input,.mgr dialog select{width:100%;box-sizing:border-box}

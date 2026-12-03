@@ -1,0 +1,15 @@
+{
+  "id": "mensaos-wallet",
+  "name": "MensaOS Wallet",
+  "version": "1.0.0",
+  "type": "payment",
+  "class": "Plugins\\MensaosWallet\\WalletProvider",
+  "namespace": "Plugins\\MensaosWallet\\",
+  "autoload": "src",
+  "description": "Pay from a guest's prepaid wallet or allowance. The guest is recognised by their QR code on the order. With no connection to the Back Office the till can still take the payment, if the wallet allows it and the guest reads out the code shown in the Wallet tab of their app; the payment is booked as soon as the connection returns.",
+  "capabilities": ["immediate", "refund"],
+  "config": [
+    {"key": "program", "label": "Wallet program code (as in the Back Office)", "type": "text", "required": true}
+  ],
+  "actions": []
+}

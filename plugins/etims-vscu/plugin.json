@@ -1,0 +1,19 @@
+{
+  "id": "etims-vscu",
+  "name": "KRA eTIMS (fiscal receipts)",
+  "version": "0.1.0",
+  "type": "fiscal",
+  "class": "Plugins\\EtimsVscu\\EtimsProvider",
+  "namespace": "Plugins\\EtimsVscu\\",
+  "autoload": "src",
+  "description": "Reports completed sales to the Kenya Revenue Authority's eTIMS. NOT COMPLETE: the KRA message format and signing are not implemented, so this plugin refuses to report anything and says so, and never marks a sale as submitted. Its connection test only checks that the address answers. Confirm with your compliance contact whether fiscal receipts are required at go-live.",
+  "capabilities": ["fiscal", "kenya"],
+  "config": [
+    {"key": "base_url", "label": "eTIMS service address (VSCU or OSCU)", "type": "url", "required": true},
+    {"key": "kra_pin", "label": "Business KRA PIN", "type": "text", "required": true},
+    {"key": "branch_id", "label": "Branch id (bhfId)", "type": "text", "default": "00"},
+    {"key": "device_serial", "label": "Device serial number (dvcSrlNo)", "type": "text"},
+    {"key": "communication_key", "label": "Communication key", "type": "secret"}
+  ],
+  "actions": []
+}

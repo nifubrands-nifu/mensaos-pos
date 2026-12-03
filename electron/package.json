@@ -1,0 +1,63 @@
+{
+  "name": "mentor-pos-desktop",
+  "version": "1.0.0",
+  "description": "MensaOS POS desktop shell: runs the Laravel POS with bundled PHP and SQLite, serves phones over HTTPS, opens as a till.",
+  "main": "src/main.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "prepare:app": "node scripts/prepare-app.js",
+    "dist": "npm run prepare:app && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.0",
+    "node-forge": "^1.3.1",
+    "qrcode-generator": "^1.4.4"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.mentor.pos",
+    "productName": "MensaOS POS",
+    "files": [
+      "src/**",
+      "ui/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/php",
+        "to": "php"
+      },
+      {
+        "from": "resources/app",
+        "to": "app"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "MensaOS POS",
+      "createDesktopShortcut": true,
+      "artifactName": "MensaOS-POS-Setup-${version}.exe",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "${env.POS_UPDATE_URL}"
+      }
+    ]
+  }
+}

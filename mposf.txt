@@ -1,0 +1,961 @@
+
+   PASS  Tests\Unit\WebPushTest
+  ✓ encrypt reproduces the rfc vector                                                                                                          0.94s  
+  ✓ the browser side reads the rfc message and our own                                                                                         0.02s  
+  ✓ vapid header is a valid es256 jwt                                                                                                          0.08s  
+
+   PASS  Tests\Feature\AllTablesTest
+  ✓ the board lists each waiters tables with age guests total and a summary                                                                   13.13s  
+  ✓ printing the bill turns the table gold on the board                                                                                        1.10s  
+  ✓ the board is not a prototype any more                                                                                                      1.33s  
+  ✓ all four floor screens share the same order buttons                                                                                        0.87s  
+  ✓ order screen search opens the product search modal                                                                                         0.87s  
+  ✓ by waiter tabs and takeout are live with no demo data                                                                                      1.01s  
+  ✓ the three card lists carry tone guests item count and the waiter                                                                           1.27s  
+  ✓ pages are served with the venue currency and no screen hard codes euros                                                                    1.92s  
+  ✓ the shared top bar reads the till and reports the currency                                                                                 1.06s  
+
+   PASS  Tests\Feature\ApiErrorsAndAuditTest
+  ✓ unknown api route is json 404 with code and request id                                                                                     1.07s  
+  ✓ wrong method is json 405                                                                                                                   0.95s  
+  ✓ valid client request id is honoured and bad one replaced                                                                                   1.04s  
+  ✓ server errors do not leak details when debug is off                                                                                        0.94s  
+  ✓ permission denied is audited with request id and ip                                                                                        0.96s  
+  ✓ manager reads and filters audit events                                                                                                     0.94s  
+  ✓ audit per page is capped at 100                                                                                                            0.95s  
+
+   PASS  Tests\Feature\ApiV1Test
+  ✓ pin signs in to a token that is stored hashed                                                                                              1.51s  
+  ✓ wrong pin is refused and repeated failures lock out                                                                                        0.95s  
+  ✓ no token a bad token and a cookie session do not work on v1                                                                                0.85s  
+  ✓ clocking out kills the token                                                                                                               0.93s  
+  ✓ logout revokes and a not clocked in person cannot sign in                                                                                  0.94s  
+  ✓ a waiter takes an order with a token like at the till                                                                                      1.34s  
+  ✓ permissions still apply on v1                                                                                                              1.02s  
+  ✓ lan phone needs both its device token and a bearer                                                                                         0.97s  
+  ✓ notifications are listed polled and marked read                                                                                            1.06s  
+  ✓ push is sent encrypted to subscribed phones and dead subscriptions are dropped                                                             1.10s  
+  ✓ a push failure never breaks the caller                                                                                                     1.08s  
+  ✓ kitchen marking an item ready notifies that orders waiter                                                                                  1.32s  
+
+   PASS  Tests\Feature\AttendanceControlTest
+  ✓ the day view needs the view right and a valid pin                                                                                          1.40s  
+  ✓ an open attendance cannot be accepted until it is closed                                                                                   0.95s  
+  ✓ by time credits everything on schedule only the scheduled part and none nothing                                                            0.98s  
+  ✓ more than the working day maximum is refused                                                                                               0.88s  
+  ✓ adding by hand needs the force right or a pin of someone who has it                                                                        0.97s  
+  ✓ editing keeps the original and needs a reason and deleting voids                                                                           1.07s  
+  ✓ the report totals hours and needs its own right                                                                                            0.92s  
+
+   PASS  Tests\Feature\AttendanceStationTest
+  ✓ a clock screen pairs and the page is served                                                                                                0.99s  
+  ✓ an unpaired machine on the network cannot clock                                                                                            0.86s  
+  ✓ breaks subtract from worked time and clock out ends a running break                                                                        1.21s  
+  ✓ signing in to the till still needs a clock in                                                                                              0.97s  
+
+   PASS  Tests\Feature\AttendanceTest
+  ✓ correct pin but not clocked in is blocked                                                                                                  1.39s  
+  ✓ clock in with pin makes the employee eligible for pos                                                                                      1.44s  
+  ✓ clocking in twice never creates a second active session                                                                                    1.34s  
+  ✓ database refuses two open sessions for one employee                                                                                        1.35s  
+  ✓ clock out closes attendance and ends the pos session                                                                                       1.34s  
+  ✓ pos session rows are deleted on clock out with the database driver                                                                         1.27s  
+  ✓ forged or stale session state is rejected by the server                                                                                    1.26s  
+  ✓ attendance pin errors and throttle                                                                                                         1.34s  
+  ✓ clock out when not clocked in                                                                                                              1.27s  
+  ✓ open orders policy on clock out                                                                                                            1.34s  
+  ✓ events are recorded immutably and audited                                                                                                  1.31s  
+  ✓ normalised events from other sources feed the same service                                                                                 1.24s  
+  ✓ waiter lists follow attendance sessions                                                                                                    1.49s  
+  ✓ me reports clock in time                                                                                                                   1.27s  
+  ✓ menu page no longer carries attendance controls                                                                                            1.26s  
+  ✓ clock in and sign in in one step is the same clock in                                                                                      1.29s  
+  ✓ a wrong pin never clocks anyone in                                                                                                         1.30s  
+  ✓ attendance status says how many clock entries still wait for the back office                                                               1.29s  
+
+   PASS  Tests\Feature\Audit1TransfersTest
+  ✓ a part paid order cannot be merged away or have items moved off                                                                            1.88s  
+  ✓ an order without payments still merges and the part paid one can be the destination                                                        1.51s  
+
+   PASS  Tests\Feature\Audit4SchemesTest
+  ✓ default option blocked at size is removed                                                                                                  0.99s  
+
+   PASS  Tests\Feature\Audit6TablesTabsTest
+  ✓ duplicate live tab name is refused case insensitively                                                                                      0.91s  
+  ✓ tab name required                                                                                                                          0.90s  
+
+   PASS  Tests\Feature\Audit8ReservationsTest
+  ✓ a bad date is a validation error not a server error                                                                                        0.95s  
+  ✓ a zero length booking cannot sneak past the clash check                                                                                    1.02s  
+  ✓ a canceled booking cannot be seated and is left untouched                                                                                  1.12s  
+
+   PASS  Tests\Feature\Audit9ReportsTest
+  ✓ an unknown scope is refused                                                                                                                0.92s  
+  ✓ a reversed range is refused                                                                                                                0.90s  
+
+   PASS  Tests\Feature\AuthTest
+  ✓ valid pin signs in and me returns staff                                                                                                    0.95s  
+  ✓ wrong pin is rejected                                                                                                                      0.88s  
+  ✓ non numeric pin is a bad request                                                                                                           0.92s  
+  ✓ locked session is refused even with the right pin                                                                                          0.94s  
+  ✓ fifth wrong attempt starts the lockout                                                                                                     0.91s  
+  ✓ me requires authentication and returns json                                                                                                0.94s  
+  ✓ logout ends the session                                                                                                                    0.94s  
+  ✓ inactive staff cannot sign in                                                                                                              0.93s  
+  ✓ permissions me lists role views                                                                                                            0.91s  
+
+   PASS  Tests\Feature\BackOfficeSyncTest
+  ✓ nothing is recorded while sync is not configured                                                                                           1.31s  
+  ✓ a paid order is journalled with stable ids and cents                                                                                       1.22s  
+  ✓ a closed sale line carries its modifiers for stock                                                                                         1.18s  
+  ✓ shifts cash movements voids and refunds are journalled once                                                                                1.21s  
+  ✓ push sends the queue and marks accepted duplicate and rejected events as done                                                              0.92s  
+  ✓ a failed push keeps the events for the next try                                                                                            1.50s  
+  ✓ a published package is verified applied and acknowledged                                                                                   1.04s  
+  ✓ a damaged package is refused and reported                                                                                                  0.89s  
+  ✓ an older version never replaces a newer one and up to date is quiet                                                                        0.92s  
+  ✓ an unreachable back office leaves the last good configuration in force                                                                     1.16s  
+  ✓ effective windows are judged now and payment types gate the tenders                                                                        0.88s  
+  ✓ a back office payment type without a plugin becomes a tender the cashier records                                                           1.32s  
+  ✓ without a package the pos runs on its own configuration                                                                                    0.88s  
+  ✓ back office price lists replace the default and apply their prices and windows                                                             0.95s  
+  ✓ an order type starts its orders on the price category the back office names                                                                1.03s  
+  ✓ back office house accounts adopt existing ones lock set up here and journal charges                                                        1.32s  
+  ✓ the back office menu builds the nested tree adopts items and follows changes                                                               1.19s  
+  ✓ back office size scales and modifier groups are built kept in step and used by items                                                       0.95s  
+  ✓ this sites unavailable items are switched off and its own prices replace the lists                                                         0.99s  
+  ✓ back office cash movement types must be chosen and their rules followed                                                                    1.15s  
+  ✓ order type rules reach the pos customer rule service fee switch and delivery type                                                          1.45s  
+
+   PASS  Tests\Feature\BackupTillTest
+  ✓ only a backup device may copy the database                                                                                                 1.09s  
+  ✓ backup registers its address and clients learn it from ping                                                                                0.93s  
+  ✓ promotion raises the epoch and clears the old state                                                                                        0.89s  
+  ✓ epoch is sent to the cloud and a stale answer fences the till                                                                              2.44s  
+  ✓ manager can make a backup pairing code                                                                                                     0.97s  
+
+   PASS  Tests\Feature\CatalogTest
+  ✓ catalog endpoints require authentication                                                                                                   0.97s  
+  ✓ menu matches what the order screen used to hard code                                                                                       1.18s  
+  ✓ item detail has sizes nutrition and modifier groups                                                                                        0.94s  
+  ✓ unknown item is 404                                                                                                                        0.98s  
+  ✓ import is idempotent                                                                                                                       1.54s  
+  ✓ invalid file is rejected and changes nothing                                                                                               1.21s  
+  ✓ import updates prices in place and prune deactivates missing items                                                                         1.06s  
+  ✓ scheduled price list wins only inside its window                                                                                           1.38s  
+  ✓ schedule rules for days and overnight windows                                                                                              0.89s  
+  ✓ order screen and oos page no longer hard code the menu                                                                                     0.90s  
+
+   PASS  Tests\Feature\ClosedOrderRemovalTest
+  ✓ a manager deletes a closed order and every payment is paid back                                                                            1.40s  
+  ✓ a server needs a confirming pin and cannot skip reason or comment                                                                          1.27s  
+  ✓ only a closed order can be deleted                                                                                                         0.93s  
+  ✓ return opens a new order with the same items                                                                                               1.18s  
+  ✓ the closed list needs the view right                                                                                                       0.99s  
+
+   PASS  Tests\Feature\CourseSettingTest
+  ✓ courses are off by default and send sends everything                                                                                       1.17s  
+  ✓ the back office switches courses on for the site                                                                                           0.97s  
+  ✓ each guest has their own course fired                                                                                                      1.38s  
+  ✓ firing for the whole table moves every guest                                                                                               1.22s  
+
+   PASS  Tests\Feature\DashboardTest
+  ✓ actions require authentication                                                                                                             0.90s  
+  ✓ registry ids and menu html match exactly                                                                                                   0.93s  
+  ✓ manager sees planned actions disabled and exit disabled                                                                                    0.92s  
+  ✓ server does not see manager only actions                                                                                                   0.87s  
+  ✓ permissions me lists codes and the registry is complete                                                                                    0.94s  
+
+   PASS  Tests\Feature\DbBackupTest
+  ✓ backup is consistent and restore brings it back                                                                                            0.20s  
+  ✓ damaged file is refused and old backups are pruned                                                                                         0.22s  
+
+   PASS  Tests\Feature\DeliveryManagementTest
+  ✓ phone numbers are normalised and the customer is remembered                                                                                0.96s  
+  ✓ a delivery needs an address and a phone                                                                                                    0.92s  
+  ✓ high risk customers need an acknowledgement                                                                                                1.02s  
+  ✓ marking high risk needs its permission                                                                                                     0.93s  
+  ✓ creating needs the create permission                                                                                                       1.00s  
+  ✓ a future order waits as scheduled until preparation starts                                                                                 1.08s  
+  ✓ dispatch checks then delivered return and close                                                                                            1.24s  
+  ✓ payment at dispatch blocks a driver leaving unpaid                                                                                         1.15s  
+  ✓ closing needs its permission and cancelling needs a reason                                                                                 1.10s  
+  ✓ problem flag can be set and cleared                                                                                                        1.19s  
+  ✓ a stale version is refused                                                                                                                 0.98s  
+  ✓ an order that is out blocks closing the till                                                                                               1.16s  
+  ✓ the board lists orders with counts and the detail has a timeline                                                                           1.00s  
+  ✓ unknown commands are not routed                                                                                                            0.99s  
+
+   PASS  Tests\Feature\DemoExtrasTest
+  ✓ the extras load guests storage and attendance and do not double up                                                                         3.30s  
+
+   FAIL  Tests\Feature\DemoHistoryTest
+  ⨯ demo history makes back dated paid orders and closed shifts                                                                                6.78s  
+  ✓ it will not pile onto real sales without force                                                                                             6.43s  
+
+   PASS  Tests\Feature\DeviceSyncTest
+  ✓ devices and routing from the back office are applied and not announced back                                                                0.93s  
+  ✓ a device retired in the back office is removed here and a job it lost is taken off                                                         0.98s  
+  ✓ a device made on the till is announced with a code and its jobs                                                                            0.90s  
+  ✓ a printer plugged into this till belongs to this till                                                                                      0.88s  
+  ✓ removing a device and saving a routing are announced                                                                                       0.98s  
+  ✓ a status change is reported for a device the back office knows                                                                             0.92s  
+  ✓ a test print asked for in the back office is run and reported back                                                                         1.00s  
+
+   PASS  Tests\Feature\DiscountsPricingTest
+  ✓ the two percentage entry is stored as rows and totals follow them                                                                          1.08s  
+  ✓ percentage discounts stack only when both allow it but cash always stacks                                                                  1.24s  
+  ✓ a non stackable cash coupon still combines with a percentage                                                                               1.15s  
+  ✓ waiters discretion discounts one item and marks the line                                                                                   1.31s  
+  ✓ a line discount follows the item when a serving is split                                                                                   1.16s  
+  ✓ flyers need two items each and free the cheapest                                                                                           1.23s  
+  ✓ service charge arrives with the first item and can be switched or refused                                                                  1.32s  
+  ✓ rounding in the guests favour is a system row nobody can delete                                                                            1.05s  
+  ✓ a swiped card links the guest and applies their discount until removed                                                                     1.07s  
+  ✓ typed card numbers need f idcn and some cards must be swiped                                                                               1.35s  
+  ✓ find by name and creating a guest in the pos                                                                                               1.12s  
+  ✓ a guest cannot be checked in from the checkout screen                                                                                      0.98s  
+  ✓ a price category reprices lines and removal restores them                                                                                  1.16s  
+  ✓ a price category can be picked by hand and replaced                                                                                        1.16s  
+  ✓ selling off schedule needs f ips reprices unsent lines and is audited                                                                      1.26s  
+  ✓ one line can use another price list and go back                                                                                            1.36s  
+  ✓ the price list controls hide when nothing changed for a day                                                                                1.15s  
+  ✓ discounts are blocked once a guest bill is printed                                                                                         1.24s  
+  ✓ guest bills share discounts and rounding to the cent                                                                                       1.31s  
+  ✓ merging clears discounts guests and category prices                                                                                        1.19s  
+  ✓ moving items to another order takes line discounts along                                                                                   1.23s  
+
+   PASS  Tests\Feature\FloorLayoutTest
+  ✓ dragged tables are saved together and audited                                                                                              1.14s  
+  ✓ one bad table in the save changes nothing                                                                                                  0.96s  
+  ✓ sections and tables can only be set up in the back office                                                                                  0.99s  
+  ✓ layout setups save and restore positions                                                                                                   1.30s  
+  ✓ a table made after a setup stays where it is when the setup is used                                                                        1.30s  
+  ✓ only people with the layout permission may edit the floor                                                                                  1.38s  
+
+   PASS  Tests\Feature\FloorNumberingTest
+  ✓ labels are prefix plus padded number                                                                                                       1.25s  
+  ✓ package creates section and tables and reapplying changes nothing                                                                          1.12s  
+  ✓ growing the run adds tables and shrinking it keeps them with a warning                                                                     1.10s  
+  ✓ a label used in another section is not duplicated                                                                                          1.07s  
+  ✓ login feed carries only a valid small image logo                                                                                           1.16s  
+
+   FAIL  Tests\Feature\FloorPushTest
+  ⨯ the floor plan is sent once until it changes                                                                                               0.15s  
+
+   PASS  Tests\Feature\FrontendTest
+  ✓ root serves the pin sign in page                                                                                                           0.17s  
+  ✓ health endpoint is up                                                                                                                      2.30s  
+  ✓ pages are served at clean addresses and the html ones redirect                                                                             0.37s  
+  ✓ page files are not in public and no link still uses html                                                                                   0.64s  
+  ✓ no screen uses the browsers confirm or prompt and every page loads the pos modals                                                          0.16s  
+  ✓ the order screen uses the touch payment screen and the menu has per button colours                                                         0.20s  
+
+   PASS  Tests\Feature\GuestsTransfersTest
+  ✓ equal split among guests keeps the total quantity                                                                                          1.00s  
+  ✓ split divisor unequal and limits                                                                                                           1.07s  
+  ✓ smallest portion is one thousandth                                                                                                         0.99s  
+  ✓ split shares modifiers across fragments                                                                                                    1.08s  
+  ✓ half and half and quick receipt cannot be split                                                                                            1.13s  
+  ✓ divide moves portions and caps bulk moves visibly                                                                                          1.12s  
+  ✓ sent items can still move between guests and keep their stock                                                                              1.11s  
+  ✓ guest count needs f c g c or a confirming pin                                                                                              1.01s  
+  ✓ guest count cannot drop below guests with items                                                                                            1.09s  
+  ✓ deleting a guest transfers or discards and fixes the count                                                                                 1.15s  
+  ✓ guests can be switched off                                                                                                                 0.95s  
+  ✓ guest bill freezes the order until voided with f c c b                                                                                     1.24s  
+  ✓ voiding needs a reason and restores editing                                                                                                1.29s  
+  ✓ separate guest bills add up to the order total to the cent                                                                                 1.44s  
+  ✓ one guests bill can move them to their own order                                                                                           1.14s  
+  ✓ deleting a sent item records reason cost and cancels the ticket                                                                            1.38s  
+  ✓ a server needs a managers pin to delete a sent item                                                                                        1.13s  
+  ✓ waiter transfer needs f c o w and an eligible target                                                                                       1.04s  
+  ✓ table transfer frees the old table and printed items need f c m p                                                                          1.23s  
+  ✓ table and waiter together need f c o w and f a o t                                                                                         1.01s  
+  ✓ grouped tables occupy every member and dissolve on a single move                                                                           1.11s  
+  ✓ closing releases every grouped table                                                                                                       0.99s  
+  ✓ tab converts to table and back keeping the order                                                                                           1.10s  
+  ✓ items move to a new order for another waiter with the right permissions                                                                    1.15s  
+  ✓ items merge into an existing order of the same waiter                                                                                      1.06s  
+  ✓ merge moves guests with provenance and clears discounts                                                                                    1.27s  
+  ✓ merge of sent orders needs a manager and is blocked by a printed bill                                                                      1.39s  
+  ✓ cannot edit or move into another waiters order without f a o t                                                                             1.06s  
+  ✓ transfer targets list eligible waiters and free tables                                                                                     1.01s  
+
+   PASS  Tests\Feature\HardwareLayerTest
+  ✓ windows queue names may hold spaces but never shell characters                                                                             0.94s  
+  ✓ windows spooler lists checks and prints raw                                                                                                6.69s  
+  ✓ windows offline printer reads as not ok and a failed write is a device error                                                               0.93s  
+  ✓ readiness needs a working receipt printer                                                                                                  0.99s  
+  ✓ check can print a slip on each printer                                                                                                     0.96s  
+  ✓ scanner and display become ok once seen working                                                                                            1.12s  
+
+   PASS  Tests\Feature\HostStandTest
+  ✓ the board shows expected late waiting and table states                                                                                     1.02s  
+  ✓ arrive then seat opens an order on the chosen table and repeats are safe                                                                   1.01s  
+  ✓ a table with an open order cannot be given to another party                                                                                1.01s  
+  ✓ an online request waiting for confirmation cannot be seated or marked arrived                                                              0.95s  
+  ✓ no show only after the time and needs a reason when a deposit is held                                                                      1.06s  
+  ✓ walk in waits then is seated with an order or leaves                                                                                       1.35s  
+  ✓ a cashier without the reservation permission is refused                                                                                    0.92s  
+  ✓ online bookings arrive on the host board and changes follow                                                                                0.95s  
+  ✓ back office deposits are mirrored once and shown on the board                                                                              0.95s  
+  ✓ a party seated here is not pulled back or changed by the back office                                                                       0.97s  
+  ✓ changes made here are journalled once per state with the reference                                                                         1.01s  
+  ✓ when the back office numbers a till booking the two are joined not duplicated                                                              0.91s  
+  ✓ an unreachable back office leaves the board as it was                                                                                      1.23s  
+
+   PASS  Tests\Feature\HouseAccountsTest
+  ✓ accounts are created and a staff account is unique per employee                                                                            1.02s  
+  ✓ one call creates staff accounts for everyone without one                                                                                   0.94s  
+  ✓ setting up accounts needs the right or a pin                                                                                               0.97s  
+  ✓ complimentary accounts are not repaid and repayments cannot exceed the debt                                                                0.98s  
+  ✓ the pages are served                                                                                                                       0.90s  
+
+   PASS  Tests\Feature\InstallProgressTest
+  ✓ progress says not activated before setup and never errors                                                                                  0.16s  
+  ✓ setup needs the back office first and creates no user when it is unreachable                                                               0.19s  
+  ✓ setup signs in to the back office with the site code and stores the connection                                                             2.87s  
+
+   PASS  Tests\Feature\ItemEntryTest
+  ✓ default burger has no modifier rows and writes off its recipe                                                                              1.02s  
+  ✓ burger with most ingredients removed writes off only what was served                                                                       1.07s  
+  ✓ extra units are charged but defaults are not                                                                                               0.98s  
+  ✓ modifier quantity limit and unknown option                                                                                                 1.00s  
+  ✓ optional for all group is offered on prepared items only                                                                                   0.94s  
+  ✓ relative label setting off shows counts                                                                                                    1.03s  
+  ✓ size change reprices and blocked option is refused                                                                                         1.28s  
+  ✓ split pizza prices average and cannot be split among guests                                                                                1.05s  
+  ✓ half toppings cost half and swap and reset work                                                                                            1.18s  
+  ✓ weighed item uses net weight and writes off containers exactly                                                                             1.01s  
+  ✓ weighed item errors                                                                                                                        1.06s  
+  ✓ manual weight needs f e f a but scale and barcode do not                                                                                   1.08s  
+  ✓ a preset portion sells an exact weight without a scale or key in right                                                                     1.16s  
+  ✓ fractional quantity policy matrix                                                                                                          1.12s  
+  ✓ post cook adjustment changes weight only and is audited                                                                                    1.26s  
+  ✓ mix links drinks with ratios that sum to one                                                                                               1.18s  
+  ✓ mix rules                                                                                                                                  1.12s  
+  ✓ courses gating clamp and fire next                                                                                                         1.21s  
+  ✓ courses are not available on tabs and quick receipts                                                                                       1.09s  
+  ✓ course can be reassigned on an unsent line                                                                                                 1.00s  
+  ✓ deleting a queued line returns stock but a cooking one does not                                                                            1.27s  
+  ✓ counted balance runs down when sent                                                                                                        1.31s  
+
+   PASS  Tests\Feature\KdsBoardTest
+  ✓ the screen is a static app under kds like the waiter app                                                                                   1.18s  
+  ✓ a kitchen screen is paired like a waiter phone                                                                                             1.03s  
+  ✓ the inventory board shows shelf life and status                                                                                            1.06s  
+  ✓ movements and waste by reason are listed                                                                                                   0.93s  
+  ✓ the live screen gets tickets and the side panels in one call                                                                               1.57s  
+  ✓ reports stay locked until a code with the right                                                                                            1.08s  
+  ✓ chef metrics need a minimum sample and carry load context                                                                                  0.97s  
+  ✓ orders show stage and the three durations                                                                                                  1.11s  
+  ✓ the open screen can be switched off                                                                                                        0.90s  
+
+   PASS  Tests\Feature\KdsTeamTest
+  ✓ an order shows on the board before the shift but cannot be taken                                                                           1.32s  
+  ✓ the wait counts from the shift start not from the order                                                                                    1.11s  
+  ✓ only the starter a head chef or a manager ends the shift                                                                                   0.99s  
+  ✓ only kitchen department people can be given a code and a manager assigns it                                                                1.02s  
+  ✓ a manager can use the pos pin for the first assignment                                                                                     0.93s  
+  ✓ the head chef opens reports and any code holder makes a batch                                                                              1.08s  
+  ✓ own code is for the kitchen team only                                                                                                      0.90s  
+  ✓ the department from the back office is stored on the person                                                                                0.95s  
+  ✓ the sync tick runs a sync once and is quiet when not configured                                                                            1.00s  
+
+   PASS  Tests\Feature\KdsTest
+  ✓ bump one stamps the chef and the wait and repeats safely                                                                                   1.29s  
+  ✓ a wrong code changes nothing and a server cannot cook                                                                                      1.09s  
+  ✓ five wrong tries lock the screen for a while                                                                                               1.20s  
+  ✓ a personal kds code replaces the pin and locks after five wrong tries                                                                      1.22s  
+  ✓ ready is classified and late needs a reason                                                                                                1.16s  
+  ✓ ready on time needs no reason and an unstarted ticket is a bulk bump                                                                       1.26s  
+  ✓ the standard is the critical path not the sum                                                                                              1.10s  
+  ✓ bands must stay in order                                                                                                                   0.97s  
+  ✓ load levels and the hold rule                                                                                                              1.19s  
+  ✓ producing a batch is open to a chef but writing off needs the right                                                                        1.05s  
+  ✓ a batch goes expiring then expired and the waste is logged once                                                                            0.91s  
+  ✓ temperature out of range raises an alert                                                                                                   0.95s  
+  ✓ verify checks a right without changing anything                                                                                            0.98s  
+  ✓ settings and standards need the manage right                                                                                               0.99s  
+  ✓ the live board carries stage and clocks                                                                                                    1.21s  
+
+   PASS  Tests\Feature\KitchenCoursesCommentsTest
+  ✓ a comment attaches to its item and is deleted with it                                                                                      1.21s  
+  ✓ a note cannot go on an item that was already sent                                                                                          1.12s  
+  ✓ the note travels with its item to the kitchen ticket and the printer                                                                       1.21s  
+  ✓ the kitchen can bump one item selected items or the whole order                                                                            1.61s  
+  ✓ bumping the whole order closes every ticket of it                                                                                          1.24s  
+  ✓ an empty selection is refused                                                                                                              0.74s  
+  ✓ a waiter can fire a chosen course and the kitchen sees the rest as waiting                                                                 1.05s  
+  ✓ the kitchen can fire a waiting course                                                                                                      1.00s  
+  ✓ courses cannot be fired on a tab                                                                                                           0.81s  
+  ✓ the table turns gold when the bill prints and green when the kitchen bumps                                                                 1.03s  
+  ✓ bumping first turns the table green and a later bill makes it gold                                                                         1.06s  
+  ✓ printers installed on the machine are listed and can be added and assigned                                                                 1.28s  
+  ✓ a bad queue name is refused and a missing cups means an empty list                                                                         0.93s  
+
+   PASS  Tests\Feature\KitchenDisplayTest
+  ✓ firing creates a ticket the board shows                                                                                                    0.88s  
+  ✓ an item moves through cooking and served and the order screen sees it                                                                      0.98s  
+  ✓ bump serves everything and recall brings it back                                                                                           1.00s  
+  ✓ deleting a sent item raises a cancel ticket until the kitchen acknowledges it                                                              0.96s  
+  ✓ demo orders sent before tickets existed still show up                                                                                      0.84s  
+  ✓ the kitchen needs its permission                                                                                                           0.73s  
+  ✓ weight correction is refused for items not flagged for it                                                                                  0.86s  
+  ✓ the customer display follows the live order then the kitchen                                                                               1.09s  
+  ✓ the customer display is only for collection and delivery orders                                                                            0.87s  
+  ✓ the customer display never shows another servers order                                                                                     0.85s  
+
+   PASS  Tests\Feature\KitchenFlowTest
+  ✓ a chef is put on an item when it starts and shown on the ticket                                                                            0.96s  
+  ✓ when a chef is required the item cannot start or be bumped without one                                                                     0.93s  
+  ✓ in dispatch mode bump makes ready and only the dispatch screen serves                                                                      1.01s  
+  ✓ in auto mode ready items are served after the delay                                                                                        0.91s  
+  ✓ the scheduled command serves when no screen is polling and zero delay serves at once                                                       1.00s  
+  ✓ recall takes a ticket back and clears the chef                                                                                             0.88s  
+  ✓ collection orders follow the steps in order and manual steps gate the next                                                                 0.96s  
+  ✓ ready does not show while a manual step before it is still waiting                                                                         0.99s  
+  ✓ a served order leaves the display after the hold and names are first names only                                                            0.88s  
+  ✓ steps are not available for dine in orders and need the kitchen permission                                                                 0.86s  
+  ✓ the chef production report counts what each chef made                                                                                      0.90s  
+  ✓ the default steps apply when the back office sets none                                                                                     0.84s  
+  ✓ quick service is paid first then sent to the kitchen and tracked on the display                                                            0.97s  
+  ✓ display steps can be limited to quick service                                                                                              0.74s  
+
+   PASS  Tests\Feature\KitchenReportsTest
+  ✓ every kitchen report runs and reads the recorded kitchen activity                                                                          0.82s  
+  ✓ bad reports and ranges are refused                                                                                                         0.71s  
+  ✓ a range over 92 days is refused                                                                                                            0.71s  
+  ✓ head chef and chef follow the back office rights                                                                                           0.68s  
+
+   PASS  Tests\Feature\LicensedModulesTest
+  ✓ nothing is removed until a licence lists modules                                                                                           0.11s  
+  ✓ listed modules decide access and core is always on                                                                                         0.12s  
+  ✓ paths and plugins map to modules and selling is unmapped                                                                                   0.10s  
+  ✓ an unlicensed screen is refused but trading is not                                                                                         0.11s  
+
+   PASS  Tests\Feature\LoyaltyPluginTest
+  ✓ the plugin is installed but off by default                                                                                                 0.72s  
+  ✓ identify then offers become one loyalty discount row                                                                                       1.13s  
+  ✓ an unreachable back office gives a readable refusal and changes nothing                                                                    0.80s  
+  ✓ loyalty is refused while the plugin is off                                                                                                 0.85s  
+  ✓ a campaign surcharge is added with sign plus and rebuilt not stacked                                                                       1.06s  
+  ✓ custom discount stays within the allowance and needs a reason                                                                              0.96s  
+  ✓ gift card series is looked up and sent with the next quote                                                                                 0.90s  
+
+   PASS  Tests\Feature\MenuLookTest
+  ✓ pictures colours and quick menus reach the menu                                                                                            1.02s  
+  ✓ the picture is served by the pos itself and only by hash                                                                                   0.97s  
+  ✓ a picture that does not match its hash or is not an image is refused                                                                       0.74s  
+  ✓ pictures nothing uses any more are removed                                                                                                 0.79s  
+  ✓ a quick menu item that is not here is skipped with a warning                                                                               0.74s  
+  ✓ the theme is public defaults to classic and follows the package                                                                            0.74s  
+  ✓ a theme for this site beats one for every site and bad colours are ignored                                                                 0.71s  
+  ✓ a theme that is switched off or not yet effective does not apply                                                                           0.70s  
+  ✓ the pages load the theme before anything else paints                                                                                       0.73s  
+
+   PASS  Tests\Feature\MpesaRelayTest
+  ✓ a matching callback settles without asking safaricom and credits the cashier                                                               1.16s  
+  ✓ a callback with the wrong amount is not believed without a check                                                                           0.94s  
+  ✓ a callback that arrives before the reference is saved is applied afterwards                                                                0.95s  
+  ✓ when linked the stk result is sent to the back office and found there                                                                      1.00s  
+  ✓ c2b needs the back office                                                                                                                  0.95s  
+  ✓ c2b shows the account number then settles when the money arrives                                                                           1.03s  
+  ✓ c2b by code and an underpayment settles only what arrived                                                                                  0.95s  
+  ✓ c2b overpayment settles the bill and is flagged                                                                                            0.96s  
+  ✓ a code used for another bill does not pay this one                                                                                         0.90s  
+  ✓ the cashier can enter the code while waiting                                                                                               0.99s  
+  ✓ a code is refused by plugins that do not take one                                                                                          0.93s  
+  ✓ the mpesa report lists attempts with receipts and totals                                                                                   1.06s  
+  ✓ qr shows the code on the waiting payment and settles by amount                                                                             1.11s  
+  ✓ qr does not guess when two payments of that amount arrived                                                                                 0.94s  
+  ✓ qr is refused when the back office has it off or cannot make it                                                                            0.96s  
+
+   PASS  Tests\Feature\NoticesTest
+  ✓ the feed is public empty by default and has no hard coded cards                                                                            0.76s  
+  ✓ bookings show time party and rooms but never a name or phone and late ones come first                                                      0.75s  
+  ✓ announcements respect their window and the sign in switch                                                                                  0.75s  
+  ✓ licence warns before expiry and when expired and is hidden when not configured                                                             0.74s  
+  ✓ the licence from the back office counts down offline and never blocks                                                                      0.82s  
+  ✓ a manager posts and removes announcements and a waiter cannot                                                                              0.84s  
+  ✓ the menu button is only for those who manage notices                                                                                       0.75s  
+  ✓ a newer pos version told by the back office shows on the sign in screen                                                                    0.76s  
+
+   PASS  Tests\Feature\OnlineOrderSyncTest
+  ✓ a pickup order is entered once at the guests price                                                                                         0.79s  
+  ✓ an item the till does not have fails cleanly and leaves no order                                                                           0.71s  
+  ✓ run confirms taken orders and reports states                                                                                               0.78s  
+  ✓ state follows the kitchen                                                                                                                  0.79s  
+  ✓ the general qr code opens a tab with the guests table number                                                                               0.75s  
+  ✓ an order paid online is settled or clearly flagged for the cashier                                                                         0.91s  
+  ✓ etims is only issued for online orders whose website asks for it                                                                           0.85s  
+  ✓ loyalty on a website order is carried onto the till order                                                                                  0.78s  
+
+   PASS  Tests\Feature\OrderCoreTest
+  ✓ totals service rounds half up in cents                                                                                                     0.86s  
+  ✓ tax inclusive and exclusive                                                                                                                0.86s  
+  ✓ adjustments need f i d and are audited                                                                                                     0.82s  
+  ✓ server resolves the price and ignores the browser                                                                                          0.81s  
+  ✓ sizes default and explicit                                                                                                                 0.86s  
+  ✓ modifier rules                                                                                                                             0.90s  
+  ✓ out of stock is enforced by the server                                                                                                     0.82s  
+  ✓ fractional quantity needs f e f a                                                                                                          0.81s  
+  ✓ the line keeps its price when the catalog changes                                                                                          0.80s  
+  ✓ update move comment and guest rules                                                                                                        0.97s  
+  ✓ unknown order and foreign line are 404                                                                                                     0.75s  
+  ✓ only the owner or f a o t may edit                                                                                                         0.87s  
+  ✓ a stale revision is a conflict not an overwrite                                                                                            0.83s  
+  ✓ a missing revision is rejected                                                                                                             0.76s  
+  ✓ retrying with the same idempotency key adds one line                                                                                       0.80s  
+  ✓ a key reused for a different request is refused                                                                                            0.78s  
+  ✓ a failed request does not burn its key                                                                                                     0.81s  
+  ✓ the client key alone also prevents a duplicate line                                                                                        0.82s  
+  ✓ opening a table twice with one key makes one order                                                                                         0.76s  
+  ✓ one live order per table is a database rule                                                                                                0.75s  
+  ✓ fire sends new lines and queues an honest print job                                                                                        0.96s  
+  ✓ sent lines are locked and deleting them needs f d p and a reason                                                                           0.97s  
+  ✓ deleting an unsent line is free but still audited                                                                                          0.84s  
+  ✓ top priority toggles and is audited                                                                                                        0.77s  
+  ✓ tabs can be held and resumed but not edited while held                                                                                     0.95s  
+  ✓ table orders cannot be held                                                                                                                0.78s  
+  ✓ quick receipt is capability gated                                                                                                          0.86s  
+  ✓ open creates guest rows and a table link                                                                                                   0.92s  
+  ✓ sections can set their own problem thresholds                                                                                              0.88s  
+  ✓ floor plan reports unsent items and top priority as issues                                                                                 0.85s  
+
+   PASS  Tests\Feature\OrderDocumentViewTest
+  ✓ the receipt is drawn from the order without a printer                                                                                      1.03s  
+  ✓ the kitchen order is listed and readable and printing without a printer is not an error                                                    1.06s  
+
+   PASS  Tests\Feature\OrderLifecycleTest
+  ✓ open order for free table and audit it                                                                                                     1.05s  
+  ✓ cannot open a table that is taken or missing                                                                                               1.05s  
+  ✓ open requires the f c h o permission                                                                                                       1.02s  
+  ✓ create tab uses session waiter not client input                                                                                            1.16s  
+  ✓ tab name validation                                                                                                                        1.76s  
+  ✓ takeout create and list                                                                                                                    1.37s  
+  ✓ owner can close their empty order                                                                                                          1.32s  
+  ✓ an order with items cannot be closed by a server without payment                                                                           1.25s  
+  ✓ server cannot close another servers order but manager can with a reason                                                                    1.25s  
+  ✓ closing twice or unknown order                                                                                                             1.07s  
+  ✓ closing a table order frees the table                                                                                                      1.39s  
+  ✓ seeder is idempotent                                                                                                                       2.00s  
+
+   PASS  Tests\Feature\OrderListsTest
+  ✓ open list shows live orders and a waiter sees only their own                                                                               0.91s  
+  ✓ closed list shows todays paid orders with how they were paid                                                                               1.31s  
+  ✓ search by order number and validation                                                                                                      0.77s  
+  ✓ closed list filters by cashier payment status and method                                                                                   1.11s  
+
+   PASS  Tests\Feature\OrderServiceExtrasTest
+  ✓ a closed order is found by the number a third party gave it                                                                                0.90s  
+  ✓ customer details of a closed order need their right                                                                                        0.73s  
+  ✓ a canceled booking can be restored and a banquet started and unstarted                                                                     0.77s  
+  ✓ declining data processing clears contact details                                                                                           1.67s  
+
+   PASS  Tests\Feature\OrderVoidTest
+  ✓ manager voids with a reason and it shows in closed list                                                                                    1.28s  
+  ✓ waiter without rights needs a managers pin                                                                                                 1.12s  
+  ✓ a voided order cannot be voided again                                                                                                      1.55s  
+  ✓ a paid order is refused                                                                                                                    1.37s  
+
+   PASS  Tests\Feature\OrdersViewsTest
+  ✓ floorplan lists sections tables and live status                                                                                            1.55s  
+  ✓ all tables groups orders by waiter                                                                                                         1.46s  
+  ✓ by waiter is manager only                                                                                                                  1.42s  
+  ✓ tabs list shows seeded tabs                                                                                                                1.50s  
+  ✓ endpoints require login                                                                                                                    1.56s  
+
+   PASS  Tests\Feature\OutOfStockTest
+  ✓ marking an item out is listed flagged in the menu and audited                                                                              1.49s  
+  ✓ setting a balance updates the same row                                                                                                     1.11s  
+  ✓ bad balance and unknown item are rejected                                                                                                  1.00s  
+  ✓ delete one and clear all are audited                                                                                                       1.12s  
+  ✓ writes require authentication                                                                                                              1.04s  
+
+   PASS  Tests\Feature\PaymentsTest
+  ✓ the seeder installs all plugins and enables only cash                                                                                      1.08s  
+  ✓ cash pays the balance closes the order and returns change                                                                                  1.37s  
+  ✓ cash short of the amount fails and leaves the order open                                                                                   1.30s  
+  ✓ part payments add up and the order closes on the last one                                                                                  1.48s  
+  ✓ the same idempotency key never charges twice                                                                                               1.35s  
+  ✓ amount rules                                                                                                                               1.31s  
+  ✓ unsent items block payment                                                                                                                 1.20s  
+  ✓ a server cannot take payment on another servers order                                                                                      1.42s  
+  ✓ a server can take payment on their own order                                                                                               1.38s  
+  ✓ phone numbers are normalised                                                                                                               1.03s  
+  ✓ mpesa waits blocks edits then settles through a verified callback                                                                          1.39s  
+  ✓ mpesa failure from the callback frees the order                                                                                            1.47s  
+  ✓ mpesa takes whole amounts only and rejects a bad number                                                                                    1.13s  
+  ✓ a waiting payment can be cancelled by a manager but a late success is flagged                                                              1.21s  
+  ✓ pesapal returns a link and settles on ipn                                                                                                  1.32s  
+  ✓ airtel charge and status                                                                                                                   1.34s  
+  ✓ enabling needs settings secrets are never returned and blank keeps them                                                                    1.07s  
+  ✓ only managers manage plugins                                                                                                               0.93s  
+  ✓ a provider that crashes is contained and marks the plugin unhealthy                                                                        1.16s  
+
+   PASS  Tests\Feature\PermissionCatalogSyncTest
+  ✓ unknown permission codes from the back office are added and applied                                                                        1.19s  
+  ✓ without a catalogue unknown codes are still refused                                                                                        0.98s  
+
+   PASS  Tests\Feature\PrintTemplatesTest
+  ✓ only template managers see the templates                                                                                                   1.05s  
+  ✓ every template previews with its own defaults                                                                                              1.05s  
+  ✓ on screen preview of bills is optional and off by default                                                                                  0.96s  
+  ✓ the preview uses the settings on screen and saves nothing                                                                                  0.93s  
+  ✓ every kind previews                                                                                                                        1.09s  
+  ✓ save then reset and unknown fields are refused                                                                                             0.96s  
+  ✓ a closed sale lands in the virtual printer folder with the saved template                                                                  1.33s  
+  ✓ tax receipt and reprint go to the receipt printer                                                                                          1.42s  
+  ✓ the kitchen ticket also follows its template                                                                                               1.34s  
+  ✓ the receipt can be emailed                                                                                                                 2.76s  
+  ✓ an unpaid bill has no emailed receipt                                                                                                      1.14s  
+  ✓ the guest bill has a thank you optional qr codes and an optional sign block                                                                1.27s  
+  ✓ qr codes are limited to three and only where supported                                                                                     0.96s  
+  ✓ the text copy matches the printed layout width                                                                                             0.89s  
+  ✓ a virtual printer folder must be a full path                                                                                               0.94s  
+  ✓ logo and qr commands print where they are written and the font defaults to ms gothic                                                       1.00s  
+
+   PASS  Tests\Feature\ProductionPlaceRoutingTest
+  ✓ an order with two places gets one ticket per place                                                                                         1.14s  
+  ✓ a station sees only its place and the adjacent ticket of the order                                                                         1.17s  
+  ✓ bumping one place leaves the other open                                                                                                    1.14s  
+  ✓ routing falls back place then default and keeps duplicates and backup                                                                      0.87s  
+  ✓ the back office places and item links are applied                                                                                          0.90s  
+  ✓ an option made at its own place goes on that places ticket and is bumped there                                                             1.08s  
+  ✓ one option with its own place goes to that place even when its group is made with the item                                                 1.09s  
+
+   PASS  Tests\Feature\ProductionPlaceTest
+  ✓ named finds or creates and blank is none                                                                                                   0.89s  
+  ✓ item sales and consumption group by production place                                                                                       1.22s  
+
+   PASS  Tests\Feature\ReplicaSnapshotTest
+  ✓ snapshot is healthy and its manifest matches the file                                                                                      0.19s  
+  ✓ a stale copy is replaced and only one is kept                                                                                              0.23s  
+
+   PASS  Tests\Feature\ReportsTest
+  ✓ the catalogue lists every report by group for people who may open reports                                                                  0.99s  
+  ✓ a store can switch reports off and a report that does not exist is a clear 404                                                             0.98s  
+  ✓ the x report and reports menu entries lead here and need the permission                                                                    0.90s  
+  ✓ a period is checked and a store can lock reports to the current shift                                                                      1.35s  
+  ✓ without an open shift the shift view says so and other periods still work                                                                  1.21s  
+  ✓ yesterday is empty today is not and the trading day start moves the cut                                                                    1.23s  
+  ✓ revenue by type nets refunds and counts orders                                                                                             1.59s  
+  ✓ complimentary house payments are kept out of revenue                                                                                       1.53s  
+  ✓ revenue per hour and by waiter add up to the same money                                                                                    1.63s  
+  ✓ orders by payment and the registry list each paid order                                                                                    1.66s  
+  ✓ item sales groups by item waiter and order type                                                                                            1.62s  
+  ✓ a deleted item with a write off shows in written off and consumption not in sales                                                          1.50s  
+  ✓ the x report matches the till summary                                                                                                      1.62s  
+  ✓ the shift total for a period lists shifts with their variance                                                                              1.40s  
+  ✓ the full shift report lists refunds voids and cash movements                                                                               1.29s  
+  ✓ the cash roll lists fiscal receipts for these sales                                                                                        1.21s  
+  ✓ discounts and surcharges are listed with their effect and who gave them                                                                    1.26s  
+  ✓ sensitive operations come from the audit log and the shift view shows only my own                                                          1.07s  
+  ✓ payments to employees and attendance report their ledgers                                                                                  1.00s  
+  ✓ the overview gives cards and charts for the whole picture                                                                                  1.37s  
+  ✓ an empty period is flagged empty for every report and none of them fail                                                                    1.35s  
+  ✓ every report builds with real data and returns the common shape                                                                            2.32s  
+  ✓ the csv download has every table and neutralises formulas                                                                                  1.22s  
+
+   PASS  Tests\Feature\ReservationDepositsTest
+  ✓ deposit is recorded and shown and non cash needs a reference                                                                               1.05s  
+  ✓ deposit is spent on the bill and the leftover is refunded with rights                                                                      1.59s  
+  ✓ a small deposit is applied and the guest tops up the rest                                                                                  1.36s  
+  ✓ deposit payments cannot be refunded as sales                                                                                               1.28s  
+  ✓ cancelled booking deposit can be refunded after a reason                                                                                   1.13s  
+  ✓ floor plan marks tables already booked and names sections                                                                                  1.05s  
+  ✓ banquet menu lines a special menu and seating puts them on the order                                                                       1.16s  
+  ✓ credit account needs approval before a bill can go on it                                                                                   1.35s  
+  ✓ charging needs the credit right and the limit needs an approver                                                                            1.28s  
+  ✓ company payments reduce the balance and cannot exceed it                                                                                   1.33s  
+  ✓ a suspended account cannot be charged                                                                                                      1.20s  
+  ✓ the booking window uses the floor plan picker and the credit page exists                                                                   0.87s  
+
+   PASS  Tests\Feature\RestaurantHubTest
+  ✓ activation stores the token and overlays the sync config                                                                                   1.04s  
+  ✓ bad code cloud address and second activation are refused                                                                                   1.02s  
+  ✓ setup is refused from another machine                                                                                                      0.91s  
+  ✓ a phone pairs with a one time code and then works                                                                                          1.17s  
+  ✓ revoked and expired codes and devices are shut out                                                                                         0.95s  
+  ✓ gateway header is believed only from this machine                                                                                          0.93s  
+  ✓ staff without device permission cannot make codes                                                                                          0.90s  
+
+   PASS  Tests\Feature\ReturnReceiptCreditNoteTest
+  ✓ deleting a closed order queues a credit note and one return receipt                                                                        1.46s  
+  ✓ a credit note is queued once per refund                                                                                                    1.24s  
+  ✓ no credit note without a fiscal plugin                                                                                                     1.25s  
+
+   PASS  Tests\Feature\ScanLookupTest
+  ✓ a code finds the item by barcode or sku                                                                                                    0.99s  
+  ✓ an inactive item is not found                                                                                                              0.89s  
+
+   PASS  Tests\Feature\SecurityTest
+  ✓ every api route needs a session unless it is on the public list                                                                            1.05s  
+  ✓ signed out requests get a json 401 not a page                                                                                              0.88s  
+  ✓ responses carry the security headers but stay cacheable                                                                                    0.94s  
+
+   PASS  Tests\Feature\ServiceModulesTest
+  ✓ a booking shows a status the server derives from the clock                                                                                 1.00s  
+  ✓ two bookings cannot hold the same table at overlapping times                                                                               1.01s  
+  ✓ seating opens an order on the booked table                                                                                                 1.01s  
+  ✓ cancelling a prepaid booking needs a reason and it leaves the list                                                                         1.04s  
+  ✓ reservations need their permission                                                                                                         0.92s  
+  ✓ a delivery order runs new dispatched delivered and needs sent items                                                                        1.45s  
+  ✓ a collection order is handed over only when ready and a manager can force a late one                                                       1.22s  
+  ✓ companies and guests are managed by managers and servers can only read                                                                     1.05s  
+  ✓ messages reach only their recipient and track read state                                                                                   1.03s  
+  ✓ wages and the sales figure are behind f vpsd                                                                                               0.95s  
+  ✓ the sales figure is rounded down and shown only to f vpsd holders                                                                          1.03s  
+  ✓ barcodes are validated unique and printing needs the quantity twice                                                                        1.13s  
+
+   PASS  Tests\Feature\SetupAdminSyncTest
+  ✓ default admin is created once with every permission                                                                                        1.00s  
+  ✓ admin signs in with username and needs no clock in                                                                                         1.00s  
+  ✓ exempt admin passes the attendance gate on protected routes                                                                                1.12s  
+  ✓ connect by back office login stores the token                                                                                              1.12s  
+  ✓ setup makes no user and the system admin comes from the back office                                                                        1.08s  
+  ✓ wrong login or unreachable server is reported                                                                                              0.92s  
+  ✓ synced admin adopts the local admin and takes the back office password                                                                     0.97s  
+  ✓ force sync from back office runs a second full sync                                                                                        0.99s  
+  ✓ tools force sync endpoint and pages                                                                                                        0.99s  
+  ✓ the cloud address from the environment fills in and locks the setup screen                                                                 0.92s  
+
+   PASS  Tests\Feature\ShelfLifeTest
+  ✓ cooking registers a batch with its expiry and the screen counts down                                                                       0.95s  
+  ✓ a batch that has run out of time shows expired                                                                                             0.95s  
+  ✓ writing off cannot exceed the balance and all can be written off at once                                                                   0.99s  
+  ✓ cooking and writing off need their own rights                                                                                              0.98s  
+  ✓ only the last operation can be corrected and only within the window                                                                        0.98s  
+  ✓ a correction more than five minutes later is reported as risky                                                                             0.97s  
+  ✓ sales run down the oldest batch first and an expired sale is recorded                                                                      1.01s  
+  ✓ deleting a sent dish without write off puts it back and a retry does not double count                                                      0.98s  
+  ✓ cashiers see portions left when the back office allows it                                                                                  0.93s  
+
+   PASS  Tests\Feature\SmartOpsTest
+  ✓ the snapshot describes tables and open bills                                                                                               0.92s  
+  ✓ only sensitive audit rows become owner events                                                                                              0.90s  
+
+   PASS  Tests\Feature\SplitBillEvenlyTest
+  ✓ a manager splits the table three ways and the bills add up exactly                                                                         1.43s  
+  ✓ a server without the split right is refused until a manager confirms with a pin                                                            1.39s  
+  ✓ bad counts a second split and an empty table are refused                                                                                   1.44s  
+  ✓ each share is paid against its own bill                                                                                                    1.82s  
+
+   PASS  Tests\Feature\StaffSyncTest
+  ✓ a listed person is created and can sign in with the synced pin                                                                             0.95s  
+  ✓ repeating a list changes nothing and a change updates in place                                                                             0.96s  
+  ✓ revocation switches off strips permissions and ends sessions                                                                               0.94s  
+  ✓ someone no longer listed is switched off but local staff are untouched                                                                     0.94s  
+  ✓ unknown permissions are reported and an unlisted inactive person is not created                                                            0.93s  
+  ✓ the pull verifies the checksum and remembers it                                                                                            0.92s  
+  ✓ an unreachable back office leaves the last list in force                                                                                   1.20s  
+  ✓ the offline expiry policy locks out synced staff only                                                                                      0.93s  
+  ✓ clock events are queued for the back office with the employee code                                                                         0.95s  
+
+   PASS  Tests\Feature\StationScreensTest
+  ✓ dispatch and status screens pair and have their pages                                                                                      0.97s  
+  ✓ an unpaired machine cannot read the status board but the till itself can                                                                   0.91s  
+  ✓ the status feed carries only what a guest may see                                                                                          0.95s  
+  ✓ the main menu links to the three station apps                                                                                              0.91s  
+  ✓ the dispatch screen can be limited to one station                                                                                          0.99s  
+
+   PASS  Tests\Feature\StationTest
+  ✓ anyone can watch the board without signing in                                                                                              1.25s  
+  ✓ the open screen can be switched off                                                                                                        0.95s  
+  ✓ staging needs a code and moves the item on as that chef                                                                                    1.19s  
+  ✓ a server cannot stage or dispatch without the right                                                                                        1.14s  
+  ✓ a server given dispatch rights can serve but still cannot cook                                                                             1.08s  
+  ✓ chefs dispatch automatically                                                                                                               1.11s  
+  ✓ the signed in serve routes also check the dispatch right                                                                                   1.07s  
+  ✓ repeated wrong codes lock the screen for a while                                                                                           1.18s  
+
+   PASS  Tests\Feature\SyncCodeTest
+  ✓ a sync code is read and a damaged one is refused                                                                                           0.91s  
+  ✓ the sync code alone connects the till and the setup wins over env                                                                          0.96s  
+  ✓ a used code gives a plain message                                                                                                          0.87s  
+  ✓ the connection test says why it is not syncing                                                                                             0.98s  
+  ✓ a normal pull and a 409 both pass through the response middleware                                                                          1.20s  
+  ✓ a back office with nothing published is reported as such not as connected                                                                  0.97s  
+  ✓ the heartbeat keeps the pos version state the back office reports                                                                          0.91s  
+
+   FAIL  Tests\Feature\TaxLevyTest
+  ✓ without exemptions every line pays every tax and levy                                                                                      0.89s  
+  ✓ a category exempt from the levy leaves it off those items only                                                                             0.92s  
+  ⨯ an exemption on a parent category covers the categories below it                                                                           1.15s  
+  ⨯ an item can be exempt on its own or ignore its category                                                                                    0.91s  
+  ✓ discounts reduce what is taxed and a compound tax is worked on the levy too                                                                0.96s  
+  ✓ inclusive taxes are extracted and never added                                                                                              0.89s  
+  ✓ guest bills carry each tax by what that guest ordered and add up to the order                                                              1.54s  
+
+   PASS  Tests\Feature\TillCountTest
+  ✓ a cashier never sees the expected cash but a manager does                                                                                  1.28s  
+  ✓ a matching count closes at once as exact with no entries posted                                                                            1.21s  
+  ✓ a wrong count is refused twice without saying by how much and the third is final                                                           1.28s  
+  ✓ a later entry can match and the earlier misses are kept on the record                                                                      1.23s  
+  ✓ a shortage goes on the cashiers staff account at once                                                                                      1.28s  
+  ✓ a surplus goes to money to be accounted for                                                                                                1.31s  
+  ✓ open orders still stop the close and do not use up an entry                                                                                1.03s  
+  ✓ the closing event for the back office carries every entry and the result                                                                   1.27s  
+  ✓ the z report lists every entry and the verdict                                                                                             1.34s  
+  ✓ a back office write off clears the cashiers shortage once                                                                                  1.28s  
+
+   PASS  Tests\Feature\TillRefundsTest
+  ✓ a cash payment is stamped with the open shift and counts towards expected cash                                                             1.24s  
+  ✓ deposit withdraw and no sale update the till and are audited                                                                               1.10s  
+  ✓ a server needs a managers pin to move cash                                                                                                 0.95s  
+  ✓ closing records the variance after the final entry                                                                                         1.38s  
+  ✓ handover closes one shift and opens the next with the count as float                                                                       1.24s  
+  ✓ a cash refund comes out of the till and cannot exceed the payment                                                                          1.36s  
+  ✓ refund needs a reason the permission and a closed order                                                                                    1.26s  
+  ✓ a method that cannot refund itself is only recorded when marked manual                                                                     1.29s  
+  ✓ the same idempotency key never refunds twice                                                                                               1.20s  
+  ✓ the payments report nets refunds by method and cashier                                                                                     1.55s  
+
+   PASS  Tests\Feature\TillShiftsTest
+  ✓ orders and firing work without a shift but payment does not                                                                                1.26s  
+  ✓ opening needs a comment when there is an opening amount                                                                                    1.00s  
+  ✓ cash cannot move before a shift is open                                                                                                    0.88s  
+  ✓ closing lists open orders with their servers                                                                                               1.23s  
+  ✓ an empty order does not block closing                                                                                                      1.01s  
+  ✓ carrying orders over needs the right or a pin and lets the till close                                                                      1.33s  
+  ✓ staff to pay settles the order to the servers account                                                                                      1.34s  
+  ✓ a server without a staff account is reported per order                                                                                     1.57s  
+  ✓ the pay screen can settle to a house account and offers the servers own                                                                    1.58s  
+  ✓ handing over is blocked while orders are open                                                                                              1.40s  
+
+   PASS  Tests\Feature\TipsTest
+  ✓ tip is recorded against a payment and does not change the bill                                                                             1.47s  
+  ✓ validation and idempotency                                                                                                                 1.70s  
+  ✓ another waiter cannot tip or see someone elses order and cancel needs a reason                                                             1.32s  
+  ✓ report 054 groups by payment type with a total and skips cancelled                                                                         1.26s  
+
+   PASS  Tests\Feature\ToolsDevicesTest
+  ✓ only device managers can use tools                                                                                                         1.83s  
+  ✓ a role only accepts a matching device type                                                                                                 1.92s  
+  ✓ test and identify report what the device really did                                                                                        1.03s  
+  ✓ discovery is bounded and private only                                                                                                      0.94s  
+  ✓ a heartbeat marks a device online and a wrong token is refused                                                                             1.02s  
+  ✓ removing a device only unassigns it                                                                                                        1.10s  
+  ✓ sending an order prints on the kitchen printer and only then says printed                                                                  1.15s  
+  ✓ a printer that is down never shows printed and the job is retried later                                                                    1.14s  
+  ✓ after the last attempt the job is failed and a manager can retry it                                                                        2.18s  
+  ✓ a stale kitchen ticket is not printed late automatically                                                                                   1.10s  
+  ✓ a cash sale prints a receipt and opens the drawer                                                                                          1.28s  
+  ✓ a drawer that cannot be reached says so                                                                                                    1.42s  
+  ✓ a closed sale is reported and the ledger records the reference                                                                             1.28s  
+  ✓ a failing authority never stops the sale and the report retries later                                                                      1.20s  
+  ✓ a rejected receipt stops retrying and waits for a person                                                                                   1.25s  
+  ✓ a crashing fiscal plugin is isolated and marked unhealthy                                                                                  1.24s  
+  ✓ the etims plugin never claims a submission it did not make                                                                                 1.19s  
+  ✓ no fiscal plugin means no ledger rows                                                                                                      1.18s  
+  ✓ a reader handshake and unknown readers                                                                                                     1.25s  
+  ✓ reader records become attendance once                                                                                                      1.05s  
+  ✓ an unmapped reader number is logged not guessed                                                                                            0.94s  
+  ✓ pin attendance keeps working with the reader plugin off                                                                                    1.00s  
+  ✓ two staff cannot share a reader number                                                                                                     1.00s  
+  ✓ the tools button is live for managers and hidden from waiters                                                                              0.96s  
+
+   PASS  Tests\Feature\WalletPluginTest
+  ✓ the offline code is eight digits and only fresh codes verify                                                                               1.00s  
+  ✓ online payment goes to the back office with the payment reference as its edge id                                                           1.02s  
+  ✓ a refusal from the back office never falls back to offline                                                                                 0.89s  
+  ✓ offline payment needs the guests code and is queued for the back office                                                                    0.93s  
+  ✓ offline spending is capped by the mode and the known balance                                                                               0.86s  
+  ✓ a stale cache is refused and a code cannot be used twice for different orders                                                              0.89s  
+  ✓ a typed guest number alone proves nothing                                                                                                  0.90s  
+  ✓ remembering a guest keeps what is still waiting to sync and never returns the secret to the screen                                         0.87s  
+  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\DemoHistoryTest > demo history makes back dated paid orders and closed shifts                                                
+  Failed asserting that 0 is greater than 0.
+
+  at tests\Feature\DemoHistoryTest.php:18
+    [90m 14[0m[90m▕ [0m[39;1m    [0m[35;1m{[0m
+    [90m 15[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1martisan[0m[35;1m([0m[37m'demo:history'[0m[35;1m, [[0m[37m'--days' [0m[35;1m=> [0m[39;1m3[0m[35;1m])->[0m[39;1massertSuccessful[0m[35;1m();[0m
+    [90m 16[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1massertGreaterThan[0m[35;1m([0m[39;1m0[0m[35;1m, [0m[39;1mOrder[0m[35;1m::[0m[39;1mwhere[0m[35;1m([0m[37m'status'[0m[35;1m, [0m[37m'closed'[0m[35;1m)->[0m[39;1mcount[0m[35;1m());[0m
+    [90m 17[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1massertTrue[0m[35;1m([0m[39;1mOrder[0m[35;1m::[0m[39;1mwhere[0m[35;1m([0m[37m'status'[0m[35;1m, [0m[37m'closed'[0m[35;1m)->[0m[39;1mwhere[0m[35;1m([0m[37m'closed_at'[0m[35;1m, [0m[37m'<'[0m[35;1m, [0m[39;1mnow[0m[35;1m()->[0m[39;1msubHours[0m[35;1m([0m[39;1m6[0m[35;1m))->[0m[39;1mexists[0m[35;1m(), [0m[37m'sales are back-dated'[0m[35;1m);[0m
+[31;1m  ➜ [0m[3;1m 18[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1massertGreaterThan[0m[35;1m([0m[39;1m0[0m[35;1m, [0m[39;1mTillShift[0m[35;1m::[0m[39;1mwhere[0m[35;1m([0m[37m'status'[0m[35;1m, [0m[37m'closed'[0m[35;1m)->[0m[39;1mcount[0m[35;1m());[0m
+    [90m 19[0m[90m▕ [0m[35;1m        [0m[39;1m$r [0m[35;1m= [0m[39;1m$this[0m[35;1m->[0m[39;1msignIn[0m[35;1m([0m[37m'Kerry'[0m[35;1m)->[0m[39;1mgetJson[0m[35;1m([0m[37m'/api/reports/run/overview?scope=week'[0m[35;1m)->[0m[39;1massertOk[0m[35;1m()->[0m[39;1mjson[0m[35;1m([0m[37m'report'[0m[35;1m);[0m
+    [90m 20[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1massertFalse[0m[35;1m([0m[39;1m$r[0m[35;1m[[0m[37m'empty'[0m[35;1m] ?? [0m[39;1mfalse[0m[35;1m);[0m
+    [90m 21[0m[90m▕ [0m[35;1m    }[0m
+    [90m 22[0m[90m▕ [0m
+
+  1   tests\Feature\DemoHistoryTest.php:18
+
+  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FloorPushTest > the floor plan is sent once until it changes                                                QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: sections (Connection: sqlite, Database: :memory:, SQL: insert into "sections" ("name", "sort_order", "external_code") values (Terrace, 1, FLR-1))
+
+  at vendor\laravel\framework\src\Illuminate\Database\Connection.php:838
+    [90m834[0m[90m▕ [0m[35;1m            [0m[39;1m$exceptionType [0m[35;1m= [0m[39;1m$this[0m[35;1m->[0m[39;1misUniqueConstraintError[0m[35;1m([0m[39;1m$e[0m[35;1m)[0m
+    [90m835[0m[90m▕ [0m[35;1m                ? [0m[39;1mUniqueConstraintViolationException[0m[35;1m::class[0m
+    [90m836[0m[90m▕ [0m[35;1m                : [0m[39;1mQueryException[0m[35;1m::class;[0m
+    [90m837[0m[90m▕ [0m
+[31;1m  ➜ [0m[3;1m838[0m[90m▕ [0m[35;1m            throw new [0m[39;1m$exceptionType[0m[35;1m([0m
+    [90m839[0m[90m▕ [0m[35;1m                [0m[39;1m$this[0m[35;1m->[0m[39;1mgetNameWithReadWriteType[0m[35;1m(),[0m
+    [90m840[0m[90m▕ [0m[35;1m                [0m[39;1m$query[0m[35;1m,[0m
+    [90m841[0m[90m▕ [0m[35;1m                [0m[39;1m$this[0m[35;1m->[0m[39;1mprepareBindings[0m[35;1m([0m[39;1m$bindings[0m[35;1m),[0m
+    [90m842[0m[90m▕ [0m[35;1m                [0m[39;1m$e[0m[35;1m,[0m
+
+  1   vendor\laravel\framework\src\Illuminate\Database\Connection.php:838
+
+  2   vendor\laravel\framework\src\Illuminate\Database\Connection.php:578
+      NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: sections")
+
+  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TaxLevyTest > an exemption on a parent category covers the categories below it                                               
+  Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     0 => '2.00',
+     1 => '16.00',
+     2 => '18.00',
+-    3 => '118.00',
++    3 => '168.00',
+ ]
+
+  at tests\Feature\TaxLevyTest.php:75
+    [90m 71[0m[90m▕ [0m[35;1m        [, , [0m[39;1m$cake[0m[35;1m] = [0m[39;1m$this[0m[35;1m->[0m[39;1mtotals[0m[35;1m();[0m
+    [90m 72[0m[90m▕ [0m[35;1m        [0m[39;1m$parent [0m[35;1m= [0m[39;1mCategory[0m[35;1m::[0m[39;1mcreate[0m[35;1m([[0m[37m'code' [0m[35;1m=> [0m[37m'parent'[0m[35;1m, [0m[37m'name' [0m[35;1m=> [0m[37m'Parent'[0m[35;1m, [0m[37m'exempt_taxes' [0m[35;1m=> [[0m[37m'VT'[0m[35;1m, [0m[37m'LV'[0m[35;1m]]);[0m
+    [90m 73[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1mexemptCategory[0m[35;1m([0m[39;1m$cake[0m[35;1m, [], [0m[39;1m$parent[0m[35;1m);[0m
+    [90m 74[0m[90m▕ [0m[35;1m        [[0m[39;1m$t[0m[35;1m] = [0m[39;1m$this[0m[35;1m->[0m[39;1mtotals[0m[35;1m();[0m
+[31;1m  ➜ [0m[3;1m 75[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1massertSame[0m[35;1m([[0m[37m'2.00'[0m[35;1m, [0m[37m'16.00'[0m[35;1m, [0m[37m'18.00'[0m[35;1m, [0m[37m'118.00'[0m[35;1m], [[0m[39;1m$t[0m[35;1m[[0m[37m'taxes'[0m[35;1m][[0m[39;1m0[0m[35;1m][[0m[37m'amount'[0m[35;1m], [0m[39;1m$t[0m[35;1m[[0m[37m'taxes'[0m[35;1m][[0m[39;1m1[0m[35;1m][[0m[37m'amount'[0m[35;1m], [0m[39;1m$t[0m[35;1m[[0m[37m'tax'[0m[35;1m], [0m[39;1m$t[0m[35;1m[[0m[37m'total'[0m[35;1m]]);   [0m[90;3m// the pizza pays; the cake is exempt from both[0m
+    [90m 76[0m[90m▕ [0m[90;3m        [0m[39;1m$this[0m[35;1m->[0m[39;1massertSame[0m[35;1m([[0m[37m'LV'[0m[35;1m, [0m[37m'VT'[0m[35;1m], [0m[39;1m$t[0m[35;1m[[0m[37m'lines'[0m[35;1m][[0m[39;1m2[0m[35;1m][[0m[37m'tax_exempt'[0m[35;1m]);[0m
+    [90m 77[0m[90m▕ [0m[35;1m    }[0m
+    [90m 78[0m[90m▕ [0m
+    [90m 79[0m[90m▕ [0m[35;1m    public function [0m[39;1mtest_an_item_can_be_exempt_on_its_own_or_ignore_its_category[0m[35;1m(): [0m[39;1mvoid[0m
+
+  1   tests\Feature\TaxLevyTest.php:75
+
+  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TaxLevyTest > an item can be exempt on its own or ignore its category                                                        
+  Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     0 => '2.00',
+     1 => '16.00',
+     2 => '18.00',
+-    3 => '118.00',
++    3 => '168.00',
+ ]
+
+  at tests\Feature\TaxLevyTest.php:85
+    [90m 81[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1mcharges[0m[35;1m();[0m
+    [90m 82[0m[90m▕ [0m[35;1m        [, [0m[39;1m$pizza[0m[35;1m, [0m[39;1m$cake[0m[35;1m] = [0m[39;1m$this[0m[35;1m->[0m[39;1mtotals[0m[35;1m();[0m
+    [90m 83[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1mexemptCategory[0m[35;1m([0m[39;1m$cake[0m[35;1m, [[0m[37m'VT'[0m[35;1m, [0m[37m'LV'[0m[35;1m]);[0m
+    [90m 84[0m[90m▕ [0m[35;1m        [[0m[39;1m$t[0m[35;1m] = [0m[39;1m$this[0m[35;1m->[0m[39;1mtotals[0m[35;1m();[0m
+[31;1m  ➜ [0m[3;1m 85[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1massertSame[0m[35;1m([[0m[37m'2.00'[0m[35;1m, [0m[37m'16.00'[0m[35;1m, [0m[37m'18.00'[0m[35;1m, [0m[37m'118.00'[0m[35;1m], [[0m[39;1m$t[0m[35;1m[[0m[37m'taxes'[0m[35;1m][[0m[39;1m0[0m[35;1m][[0m[37m'amount'[0m[35;1m], [0m[39;1m$t[0m[35;1m[[0m[37m'taxes'[0m[35;1m][[0m[39;1m1[0m[35;1m][[0m[37m'amount'[0m[35;1m], [0m[39;1m$t[0m[35;1m[[0m[37m'tax'[0m[35;1m], [0m[39;1m$t[0m[35;1m[[0m[37m'total'[0m[35;1m]]);   [0m[90;3m// the cake pays nothing[0m
+    [90m 86[0m[90m▕ [0m
+    [90m 87[0m[90m▕ [0m[90;3m        [0m[39;1m$cake[0m[35;1m->[0m[39;1mupdate[0m[35;1m([[0m[37m'own_tax_only' [0m[35;1m=> [0m[39;1mtrue[0m[35;1m, [0m[37m'exempt_taxes' [0m[35;1m=> [[0m[37m'LV'[0m[35;1m]]);   [0m[90;3m// its own list wins: VAT is charged again[0m
+    [90m 88[0m[90m▕ [0m[90;3m        [0m[35;1m[[0m[39;1m$t[0m[35;1m] = [0m[39;1m$this[0m[35;1m->[0m[39;1mtotals[0m[35;1m();[0m
+    [90m 89[0m[90m▕ [0m[35;1m        [0m[39;1m$this[0m[35;1m->[0m[39;1massertSame[0m[35;1m([[0m[37m'2.00'[0m[35;1m, [0m[37m'24.00'[0m[35;1m], [[0m[39;1m$t[0m[35;1m[[0m[37m'taxes'[0m[35;1m][[0m[39;1m0[0m[35;1m][[0m[37m'amount'[0m[35;1m], [0m[39;1m$t[0m[35;1m[[0m[37m'taxes'[0m[35;1m][[0m[39;1m1[0m[35;1m][[0m[37m'amount'[0m[35;1m]]);[0m
+
+  1   tests\Feature\TaxLevyTest.php:85
+
+
+  Tests:    4 failed, 696 passed (6014 assertions)
+  Duration: 799.51s
+

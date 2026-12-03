@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MensaOS Order Status</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#072D59">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="status.css">
+<script src="/assets/js/csrf.js"></script>
+</head>
+<body>
+<header><span class="brand">Mensa<i>OS</i></span><h1 id="title">Your order status</h1><span class="clock" id="clock"></span></header>
+<main id="board"><p class="welcome">Your order will appear here.</p></main>
+<div class="offline" id="offline" hidden>Connection lost. Showing the last update.</div>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: '/status/' }).catch(function () {});</script>
+<script src="app.js"></script>
+</body>
+</html>

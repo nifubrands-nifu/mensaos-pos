@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS KDS — Kitchen Display</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  html,body{height:100%;}
+  body{background:var(--navy-800);}
+
+  .app{display:flex; flex-direction:column; height:100vh;}
+
+  /* ---------- THIN TOP STRIP ---------- */
+  .topstrip{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--navy-950);
+    color:rgba(219,242,252,0.6);
+    padding:4px 14px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    flex:0 0 auto;
+  }
+  .topstrip__brand{color:var(--sage-500); font-weight:600; letter-spacing:.08em;}
+  .topstrip__right{display:flex; align-items:center; gap:10px; color:var(--cream-050);}
+  .status-dot{width:7px; height:7px; border-radius:50%; background:var(--sage-500); display:inline-block;}
+
+  /* ---------- TICKET GRID ---------- */
+  .board{
+    flex:1;
+    overflow-y:auto;
+    padding:16px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:14px;
+    align-content:start;
+  }
+
+  .ticket{
+    background:#E4F1F8;
+    border-radius:var(--radius-sm);
+    overflow:hidden;
+    box-shadow:0 4px 14px rgba(0,0,0,0.28);
+    display:flex;
+    flex-direction:column;
+  }
+  .ticket__head{
+    padding:8px 12px 6px;
+    color:#fff;
+  }
+  .ticket__head-row{display:flex; align-items:flex-start; justify-content:space-between;}
+  .ticket__meta{display:flex; align-items:center; gap:10px; font-size:12.5px; font-weight:600;}
+  .ticket__meta span{display:flex; align-items:center; gap:3px;}
+  .ticket__timer{font-family:var(--font-mono); font-size:26px; font-weight:700; line-height:1;}
+  .ticket__waiter{display:flex; align-items:center; gap:5px; font-size:12px; margin-top:2px; opacity:.92;}
+
+  .ticket--fresh   .ticket__head{background:#3B6FA8;}
+  .ticket--normal  .ticket__head{background:#2F8FB0;}
+  .ticket--warning .ticket__head{background:var(--gold-500); color:var(--navy-950);}
+  .ticket--overdue .ticket__head{background:#C1443A;}
+  .ticket--ready   .ticket__head{background:var(--sage-600);}
+
+  .ticket__vip{
+    background:#DAD8CC;
+    color:#B0452E;
+    text-align:center;
+    font-weight:700;
+    font-size:12.5px;
+    letter-spacing:.06em;
+    padding:5px;
+  }
+
+  .course-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#DCE9F2;
+    color:#2F5C82;
+    font-weight:700;
+    font-size:12.5px;
+    letter-spacing:.04em;
+    padding:6px 12px;
+  }
+
+  .kitem{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:7px 12px;
+    border-bottom:1px solid rgba(0,0,0,0.06);
+    cursor:pointer;
+    background:var(--surface,#fff);
+  }
+  .kitem:hover{background:#F7F6F0;}
+  .kitem.is-modifier{
+    padding-left:26px;
+    font-style:italic;
+    color:#6b6f7a;
+    font-size:12.5px;
+    cursor:default;
+    background:#fafaf7;
+  }
+  .kitem.is-modifier:hover{background:#fafaf7;}
+  .kitem__qty{
+    flex:0 0 auto;
+    width:20px; height:20px;
+    border-radius:4px;
+    background:#e2e4ea;
+    color:#2b2f45;
+    font-size:11.5px;
+    font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .kitem__name{flex:1; font-size:14px; color:#22242e; font-weight:500;}
+  .kitem.is-done .kitem__name{color:#9aa0ab; text-decoration:line-through;}
+  .kitem__check{
+    flex:0 0 auto;
+    width:18px; height:18px;
+    border-radius:4px;
+    border:2px solid #b7bcc4;
+    background:transparent;
+  }
+  .kitem.is-done .kitem__check{
+    background:var(--check-color, var(--sage-600));
+    border-color:var(--check-color, var(--sage-600));
+  }
+  .kitem__recipe-btn{
+    flex:0 0 auto;
+    background:none; border:none; color:#9aa0ab; cursor:pointer;
+    display:flex; align-items:center;
+  }
+  .kitem__recipe-btn:hover{color:var(--sage-700);}
+
+  .ticket__footer{
+    margin-top:auto;
+    display:flex;
+  }
+  .ticket__bump{
+    flex:1;
+    border:none;
+    background:#2b2f45;
+    color:#fff;
+    font-weight:600;
+    font-size:12.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:9px;
+    cursor:pointer;
+  }
+  .ticket__bump:hover{background:#1c1f30;}
+
+  /* ---------- ITEMS TAB (aggregate prep list) ---------- */
+  .items-view{flex:1; overflow-y:auto; padding:20px;}
+  .items-table{width:100%; max-width:720px; margin:0 auto; border-collapse:collapse; background:#E4F1F8; border-radius:var(--radius-sm); overflow:hidden;}
+  .items-table th{
+    text-align:left; padding:12px 16px; background:var(--navy-900); color:var(--cream-050);
+    font-size:12px; letter-spacing:.05em; text-transform:uppercase;
+  }
+  .items-table th:last-child, .items-table td:last-child{text-align:right;}
+  .items-table td{padding:11px 16px; border-bottom:1px solid rgba(0,0,0,0.08); font-size:14.5px; color:#22242e;}
+  .items-table tr:last-child td{border-bottom:none;}
+
+  /* ---------- PLAN TAB ---------- */
+  .plan-view{flex:1; overflow:auto; padding:24px;}
+  .plan-title{text-align:center; color:var(--cream-050); font-size:15px; letter-spacing:.08em; margin-bottom:18px; text-transform:uppercase;}
+  .plan-table{width:100%; border-collapse:collapse; background:transparent; color:var(--cream-050); font-size:13px;}
+  .plan-table th, .plan-table td{padding:10px 12px; text-align:center; border-bottom:1px solid rgba(219,242,252,0.08);}
+  .plan-table th.name-col, .plan-table td.name-col{text-align:left;}
+  .plan-table thead .ampm-row th{background:rgba(219,242,252,0.06); font-size:11px; letter-spacing:.08em; text-transform:uppercase;}
+  .plan-table thead .hours-row th{font-family:var(--font-mono); font-size:11px; color:rgba(219,242,252,0.6); font-weight:400;}
+  .plan-table td.total-col, .plan-table th.total-col{font-weight:700; color:var(--sage-500);}
+
+  /* ---------- RECALL TAB ---------- */
+  .recall-view{flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:10px; max-width:640px; margin:0 auto; width:100%;}
+  .recall-empty{color:rgba(219,242,252,0.4); text-align:center; margin-top:60px; font-size:13.5px;}
+  .recall-card{
+    background:#E4F1F8; border-radius:var(--radius-sm); padding:12px 16px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .recall-card__info{font-size:13.5px; color:#22242e;}
+  .recall-card__info b{display:block; font-size:14.5px;}
+  .recall-btn{
+    border:none; background:var(--sage-600); color:#fff; font-weight:600;
+    padding:8px 14px; border-radius:999px; cursor:pointer; font-size:12.5px;
+  }
+  .recall-btn:hover{background:var(--sage-700);}
+
+  /* ---------- RECIPE MODAL ---------- */
+  .recipe-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .recipe-overlay.is-open{display:flex;}
+  .recipe-card{
+    background:var(--navy-800); color:var(--cream-050);
+    width:100%; max-width:760px; max-height:88vh;
+    border-radius:var(--radius-md); overflow:hidden;
+    display:flex; flex-direction:column;
+    box-shadow:0 24px 60px rgba(0,0,0,0.5);
+  }
+  .recipe-card__body{padding:22px 26px; overflow-y:auto;}
+  .recipe-card__title{text-align:center; font-size:18px; font-weight:700; letter-spacing:.04em;}
+  .recipe-card__weight{text-align:center; color:var(--gold-500); font-size:12.5px; margin-top:6px;}
+  .recipe-table-wrap{margin-top:18px; background:var(--surface,#fff); border-radius:var(--radius-sm); overflow:hidden;}
+  .recipe-table{width:100%; border-collapse:collapse; font-size:13px; color:#22242e;}
+  .recipe-table th{background:#e9e7dd; padding:8px 10px; text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.03em;}
+  .recipe-table td{padding:7px 10px; border-top:1px solid #eee;}
+  .recipe-table td:not(:first-child), .recipe-table th:not(:first-child):not(:nth-child(2)){text-align:right;}
+  .recipe-notes{margin-top:16px; background:var(--cream-100); color:#22242e; border-radius:var(--radius-sm); padding:14px 18px; font-size:13px;}
+  .recipe-notes b{display:block; margin-bottom:4px;}
+  .recipe-card__footer{
+    border-top:1px solid rgba(219,242,252,0.1);
+    padding:14px; text-align:center;
+  }
+  .recipe-card__footer button{
+    background:none; border:none; color:var(--cream-050); font-weight:700; cursor:pointer; font-size:14px;
+  }
+  .recipe-card__footer button:hover{color:var(--sage-500);}
+
+  /* ---------- BOTTOM BAR ---------- */
+  .bottombar{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--navy-950); color:var(--cream-050);
+    padding:8px 16px; flex:0 0 auto;
+  }
+  .bottombar__group{display:flex; align-items:center; gap:6px;}
+  .overall-timer{
+    font-family:var(--font-mono); font-weight:700; font-size:20px; color:#C1443A;
+    padding:0 14px;
+  }
+  .nav-tab{
+    background:none; border:none; color:var(--cream-050);
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-size:10.5px; font-weight:600; letter-spacing:.03em; text-transform:uppercase;
+    cursor:pointer; padding:6px 12px; border-radius:8px; opacity:.8;
+  }
+  .nav-tab:hover{opacity:1;}
+  .nav-tab.is-active{background:var(--gold-500); color:var(--navy-950); opacity:1;}
+  .ticket-count{font-family:var(--font-mono); font-size:18px; color:var(--gold-500); padding:0 12px;}
+  .icon-btn{background:none; border:none; color:var(--cream-050); cursor:pointer; padding:6px;}
+
+  @media (max-width: 700px){
+    .board{grid-template-columns:1fr; padding:10px; gap:10px;}
+    .nav-tab{font-size:9px; padding:5px 7px;}
+    .overall-timer{font-size:15px; padding:0 6px;}
+  }
+  .kitem__sel{width:18px; height:18px; margin:0 8px 0 0; flex:0 0 auto; accent-color:var(--sage-600); cursor:pointer;}
+  .kitem__check{cursor:pointer;}
+  .kitem--note .kitem__name{font-style:italic; color:#5a5f6b;}
+  .ticket__footer{display:flex; gap:8px;}
+  .ticket__bump--all{background:var(--surface,#fff); color:#22242e; border:1px solid #22242e;}
+  .held-strip{grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#FCE9C4; color:#5A3D00; padding:10px 14px; border-radius:8px; font-size:13px;}
+  .held-strip button{border:1px solid #7A5300; background:var(--surface,#fff); color:#5A3D00; font-weight:700; padding:8px 12px; border-radius:6px; cursor:pointer;}
+  .sel-bar{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:60; display:flex; gap:12px; align-items:center; background:#0e1a2b; color:#F3F9FC; padding:10px 16px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,.35); font-size:14px;}
+  .sel-bar[hidden]{display:none;}
+  .sel-bar button{border:none; background:var(--sage-600); color:#fff; font-weight:700; padding:9px 14px; border-radius:6px; cursor:pointer;}
+  .sel-bar .sel-bar__clear{background:transparent; border:1px solid #6b7587;}
+</style>
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png"><meta name="theme-color" content="#072D59">
+</head>
+<body>
+
+<div class="app">
+
+  <div class="topstrip">
+    <span class="topstrip__brand">MensaOS Kitchen</span>
+    <div class="topstrip__right">
+      <span id="clock">--:--</span>
+      <span class="status-dot"></span>
+      <span>Kerry</span>
+    </div>
+  </div>
+
+  <!-- COURSES / ORDERS view -->
+  <main class="board" id="board"></main>
+
+  <!-- ITEMS view -->
+  <main class="items-view" id="itemsView" style="display:none;"></main>
+
+  <!-- PLAN view -->
+  <main class="plan-view" id="planView" style="display:none;"></main>
+
+  <!-- RECALL view -->
+  <main class="recall-view" id="recallView" style="display:none;"></main>
+
+  <footer class="bottombar">
+    <div class="bottombar__group">
+      <span class="overall-timer" id="overallTimer">0:00</span>
+    </div>
+    <div class="bottombar__group">
+      <button class="nav-tab is-active" data-tab="courses">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Courses
+      </button>
+      <button class="nav-tab" data-tab="orders">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        Orders
+      </button>
+      <button class="nav-tab" data-tab="items">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        Items
+      </button>
+      <button class="nav-tab" data-tab="plan">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v-1M16 4v-1"/></svg>
+        Plan
+      </button>
+      <button class="nav-tab" data-tab="recall">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        Recall
+      </button>
+      <button class="nav-tab" id="recipeTab">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"/><path d="M12 3v5h5"/></svg>
+        Recipe
+      </button>
+      <button class="nav-tab" data-tab="settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+    </div>
+    <div class="bottombar__group">
+      <span class="ticket-count" id="ticketCount">0</span>
+      <button class="icon-btn" title="Menu" aria-label="Menu" onclick="window.location.href='menu'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </footer>
+
+</div>
+
+<!-- RECIPE MODAL -->
+<div class="recipe-overlay" id="recipeOverlay">
+  <div class="recipe-card">
+    <div class="recipe-card__body">
+      <div class="recipe-card__title" id="recipeTitle">CHEESEBURGER</div>
+      <div class="recipe-card__weight" id="recipeWeight">Weight of the cooked item in proportion of 1.000 serv: 0.200 kg.</div>
+      <div class="recipe-table-wrap">
+        <table class="recipe-table">
+          <thead>
+            <tr><th>#</th><th>Product name</th><th>U/M</th><th>Per unit</th><th id="recipeQtyHead">For this ticket</th></tr>
+          </thead>
+          <tbody id="recipeRows"></tbody>
+        </table>
+      </div>
+      <div class="recipe-notes">
+        <b>Normal cooking time</b>
+        <span id="recipeCookTime">Peak 10 min 00 sec · Standard 5 min 00 sec</span>
+      </div>
+      <div class="recipe-notes" style="margin-top:10px;">
+        <b>Preparation process</b>
+        <span id="recipePrep">—</span>
+      </div>
+    </div>
+    <div class="recipe-card__footer">
+      <button id="recipeCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+<script src="/assets/js/kitchen-display.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS POS — Server connection setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  html,body{min-height:100%;}
+  body{background:radial-gradient(circle at 20% 20%, rgba(219,242,252,.28), transparent 45%), radial-gradient(circle at 80% 80%, rgba(253,110,136,.18), transparent 40%), var(--navy-950); display:flex; align-items:center; justify-content:center; padding:24px; font-family:var(--font-body);}
+  .card{width:min(480px,100%); background:var(--cream-050); border-radius:14px; padding:30px 30px 24px; box-shadow:0 24px 60px rgba(0,0,0,.4);}
+  .brand{font-family:var(--font-display); font-weight:700; font-size:38px; letter-spacing:-.01em; color:var(--navy-900); margin:0; text-align:center;}
+  .brand span{color:var(--pink);}
+  h1{margin:14px 0 4px; font-size:19px; color:var(--navy-950); text-align:center; text-transform:uppercase; letter-spacing:.08em;}
+  .sub{margin:0 0 18px; color:var(--ink-600); font-size:13.5px; text-align:center;}
+  .tabs{display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--cream-100,#ECEAE0); padding:4px; border-radius:10px; margin-bottom:16px;}
+  .tabs button{border:none; background:none; padding:9px; border-radius:7px; font:600 13px var(--font-body); color:var(--ink-600); cursor:pointer;}
+  .tabs button.on{background:#fff; color:var(--navy-950); box-shadow:0 1px 3px rgba(0,0,0,.12);}
+  form{display:grid; gap:12px;}
+  label{display:grid; gap:5px; font-size:12.5px; font-weight:600; color:var(--ink-600);}
+  input{padding:12px 13px; border:1px solid var(--line-dark,#D8D5C8); border-radius:8px; font:500 15px var(--font-body); background:#fff; color:var(--navy-950);}
+  input:focus{outline:2px solid var(--sage-600); outline-offset:1px;}
+  .hint{font-size:12px; color:var(--ink-600); margin-top:-4px;}
+  .msg{min-height:20px; font-size:13.5px; font-weight:600;}
+  .msg.bad{color:#B0452E;} .msg.good{color:#14602F;}
+  .go{border:none; background:var(--navy-900); color:#fff; font:700 15px var(--font-body); padding:13px; border-radius:9px; cursor:pointer; letter-spacing:.03em;}
+  .go:hover{background:var(--navy-800);} .go[disabled]{opacity:.55; cursor:default;}
+  .foot{margin-top:14px; font-size:12px; color:var(--ink-600); text-align:center;}
+  [hidden]{display:none !important;}
+</style>
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png"><meta name="theme-color" content="#072D59">
+</head>
+<body>
+<main class="card">
+  <p class="brand">Mensa<span>OS</span></p>
+  <h1>Server connection setup</h1>
+  <p class="sub">Connect this till to your Back Office. This is done once, right after installing.</p>
+  <p class="hint"><b>This step needs an internet connection.</b> The till first signs in to your Back Office (the central database); nothing is created on the till. It then downloads the floor, menu, users and devices and keeps its own copy, so it can trade offline afterwards.</p>
+  <div class="tabs"><button type="button" class="on" id="tabCode">Sync code</button><button type="button" id="tabLogin">Server address and sign-in</button></div>
+
+  <form id="fLogin" autocomplete="off" hidden>
+    <label>Server address<input id="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://yourrestaurant.example.com" required></label>
+    <div class="hint">The main cloud address of your Back Office. This till syncs with its database.</div>
+    <label>Username<input id="user" type="text" autocapitalize="off" spellcheck="false" value="Admin" required></label>
+    <label>Password<input id="pass" type="password" required></label>
+    <label>Terminal name<input id="term" type="text" value="POS-1" maxlength="40"></label>
+    <label>Site code (only if you have more than one site)<input id="site" type="text" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="e.g. MAIN"></label>
+    <div class="hint">This till makes no user of its own. As soon as it connects it downloads the staff from the Back Office, starting with the System Admin (username Admin), who signs in on the login screen with the Back Office username and password. Everyone else signs in by PIN. The username and password above are used once, to connect.</div>
+    <div class="msg" id="msg1" role="alert"></div>
+    <button class="go" id="go1" type="submit">Connect</button>
+  </form>
+
+  <form id="fCode" autocomplete="off">
+    <label>Sync code<textarea id="code" rows="3" autocapitalize="off" spellcheck="false" placeholder="Paste the sync code from the Back Office (starts with MOS1-)" required style="padding:12px 13px;border:1px solid var(--line-dark,#D8D5C8);border-radius:8px;font:500 14px monospace;resize:vertical"></textarea></label>
+    <div class="hint">Back Office, Sites, <b>Sync code</b>. It carries the server address, so there is nothing else to type and nothing to put in a settings file.</div>
+    <details><summary class="hint" style="cursor:pointer">Using the short key instead?</summary><label>Server address<input id="url2" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://yourrestaurant.example.com"></label></details>
+    <label>Terminal name<input id="term2" type="text" value="POS-1" maxlength="40"></label>
+    <div class="hint">The code works once and expires in 60 minutes. If it fails, get a new one.</div>
+    <div class="msg" id="msg2" role="alert"></div>
+    <button class="go" id="go2" type="submit">Connect</button>
+  </form>
+  <p class="foot">Sync then runs by itself. You can force a sync any time from Tools.</p>
+</main>
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/setup.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "MensaOS KDS",
+  "short_name": "KDS",
+  "description": "The kitchen screen: tickets, inventory board and shelf life",
+  "id": "/kds/",
+  "start_url": "/kds/",
+  "scope": "/kds/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070D22",
+  "theme_color": "#072D59",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MensaOS KDS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/assets/brand/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#072D59">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KDS">
+<link rel="stylesheet" href="kds.css">
+<script src="/assets/js/csrf.js"></script>
+</head>
+<body>
+<div id="app"><p class="boot">Loading the kitchen screen…</p></div>
+<script>
+  // The name of this screen (Grill, Cold kitchen, Pastry...): add ?screen=Grill once to the address and it is remembered on this device.
+  (function () { var s = new URLSearchParams(location.search).get('screen'); try { if (s) localStorage.setItem('kdsScreen', s.slice(0, 30)); s = localStorage.getItem('kdsScreen'); } catch (e) {} window.KDS = { screen: s || 'Kitchen', poll: 4 }; })();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: '/kds/' }).catch(function () {});
+</script>
+<script src="app.js"></script>
+</body>
+</html>

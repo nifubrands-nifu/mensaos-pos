@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Join the main till</title>
+<style>body{font:16px system-ui;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#f4f5f7;margin:0}.card{background:#fff;padding:32px;border-radius:14px;width:480px;box-shadow:0 2px 12px #0002}
+label{display:block;margin-top:14px;font-weight:600}input{font:inherit;padding:12px;width:100%;box-sizing:border-box;margin-top:6px;border:1px solid #bbb;border-radius:8px}
+button{margin-top:20px;width:100%;padding:14px;font:inherit;font-weight:600;border:0;border-radius:8px;background:#FD6E88;color:#070D22;cursor:pointer}button:disabled{opacity:.6}#msg{margin-top:14px;min-height:1.4em}.err{color:#b00020}.ok{color:#1b7f3b}</style></head>
+<body><div class="card"><h1>Join the main till</h1><p id="bk" style="display:none;color:#1b7f3b"><b>This will be the backup till.</b> On the main till choose <b>Connect a backup till</b>.</p>
+<p>On the main till choose <b>Till → Connect another till</b>. Enter the address it shows and the code.</p>
+<label>Main till address<input id="host" placeholder="192.168.1.20" autocomplete="off"></label>
+<label>Code<input id="code" autocapitalize="characters" autocomplete="off"></label>
+<label>Name of this till<input id="name" placeholder="BAR-1"></label>
+<button id="go">Connect</button><div id="msg"></div></div>
+<script>
+if (new URLSearchParams(location.search).get('backup') === '1') document.getElementById('bk').style.display = 'block';
+const msg = document.getElementById('msg'), go = document.getElementById('go');
+function say(t, c) { msg.textContent = t; msg.className = c || ''; }
+go.onclick = async () => {
+  go.disabled = true; say('Connecting…');
+  const r = await desktop.pairClient({ backup: new URLSearchParams(location.search).get('backup') === '1', host: document.getElementById('host').value, code: document.getElementById('code').value.trim(), name: document.getElementById('name').value });
+  if (r && r.ok) return say('Connected. Opening the till…', 'ok');
+  go.disabled = false; say((r && r.error) || 'Could not connect.', 'err');
+};
+</script></body></html>
