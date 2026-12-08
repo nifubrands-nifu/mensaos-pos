@@ -287,7 +287,7 @@ class OrderService
             }
         } elseif (array_key_exists('qty', $in)) {
             $qty = $this->qty($in['qty'], $staff);
-            $this->assertInStock($item, $second ? $qty * 0.5 : $qty);
+            $this->assertInStock($item, $second ? $qty * 0.5 : $qty, $line->id);
             $line->update(['qty' => $qty]);
         }
 
@@ -965,14 +965,27 @@ class OrderService
         return $qty;
     }
 
-    private function assertInStock(Item $item, float $qty): void
+    /**
+     * A counted item ("2 left") can be ordered until that count is used up. What is already on unsent lines (this order and others) is spoken for,
+     * because the balance only runs down when a line is sent; $ignoreLine is the line being changed, which must not count against itself.
+     */
+    private function assertInStock(Item $item, float $qty, ?int $ignoreLine = null): void
     {
         $oos = $item->outOfStock;
         if (! $oos) {
             return;
         }
-        if ($oos->balance === null || (float) $oos->balance < $qty) {
+        if ($oos->balance === null || (float) $oos->balance <= 0) {
             throw new ApiException("{$item->name} is out of stock.", 'ITEM_OUT_OF_STOCK', 422);
+        }
+        $spoken = (float) OrderItem::where('item_id', $item->id)->whereNull('sent_at')->where('is_modifier', false)->where('is_comment', false)
+            ->when($ignoreLine, fn ($q) => $q->where('id', '!=', $ignoreLine))
+            ->whereIn('order_id', Order::whereIn('status', Order::LIVE)->select('id'))->sum('qty');
+        $left = max(0.0, (float) $oos->balance - $spoken);
+        if ($left + 1e-9 < $qty) {
+            $n = rtrim(rtrim(number_format($left, 2, '.', ''), '0'), '.');
+
+            throw new ApiException($left <= 0 ? "{$item->name} is out of stock: all that is left is already on orders." : "Only {$n} {$item->name} left.", 'ITEM_OUT_OF_STOCK', 422);
         }
     }
 

@@ -18,7 +18,9 @@ class TillController extends Controller
     {
         $shift = $this->till->current($request->user()->id);
 
-        return response()->json(['ok' => true, 'shift' => $shift ? $this->till->summary($shift, ! $request->user()->isManager()) : null, 'carried' => $this->till->carriedOrders($request->user()), 'cashiers' => $this->cashiers($request), 'currency_symbol' => (string) config('pos.currency_symbol', ''), 'movement_types' => \App\Services\Sync\SyncConfig::movementTypes()]);
+        $venue = $shift ?? \App\Models\TillShift::where('status', 'open')->orderByDesc('id')->first();
+
+        return response()->json(['ok' => true, 'banner' => $venue ? ['opened_by' => \App\Models\Staff::find($venue->opened_by_id ?: $venue->cashier_id)?->name, 'cashier' => \App\Models\Staff::find($venue->cashier_staff_id)?->name] : null, 'shift' => $shift ? $this->till->summary($shift, ! $request->user()->isManager()) : null, 'carried' => $this->till->carriedOrders($request->user()), 'cashiers' => $this->cashiers($request), 'currency_symbol' => (string) config('pos.currency_symbol', ''), 'movement_types' => \App\Services\Sync\SyncConfig::movementTypes()]);
     }
 
     public function open(Request $request): JsonResponse

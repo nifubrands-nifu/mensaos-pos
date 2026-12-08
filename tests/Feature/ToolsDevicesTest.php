@@ -235,6 +235,23 @@ class ToolsDevicesTest extends PosApiTestCase
         $this->assertSame('online', $drawer->refresh()->status);
     }
 
+    public function test_the_drawer_commands_and_what_opens_it_are_settings(): void
+    {
+        $this->assertSame("\x1Bp\x00\x3C\x78", \App\Services\Devices\EscPos::drawerKick(0, 'escp', 120));
+        $this->assertSame("\x10\x14\x01\x01\x01", \App\Services\Devices\EscPos::drawerKick(1, 'dle'));
+        $this->assertStringContainsString("\x1Bp\x01", \App\Services\Devices\EscPos::drawerKick(0, 'escp_both'));
+
+        $drawer = $this->printer('Drawer', '10.0.0.8', 'cash_drawer');
+        $this->h_put("/api/tools/devices/{$drawer->id}", ['settings' => ['drawer_command' => 'dle', 'drawer_open_on' => ['no_sale', 'bogus']]])->assertOk();
+        $this->assertSame(['no_sale'], $drawer->refresh()->settings['drawer_open_on']);
+        $o = $this->sentOrder();
+        $this->payCash($o);   // a cash sale, but the drawer is set to open only for no-sale
+        $this->assertNull(collect($this->net->sent)->firstWhere('host', '10.0.0.8'));
+        $this->h_post('/api/tools/drawer/open')->assertOk()->assertJsonPath('drawer.ok', true);   // pressing the button always opens it
+        $kick = collect($this->net->sent)->firstWhere('host', '10.0.0.8');
+        $this->assertStringContainsString("\x10\x14\x01", $kick['bytes']);
+    }
+
     public function test_a_drawer_that_cannot_be_reached_says_so(): void
     {
         $this->printer('Drawer', '10.0.0.8', 'cash_drawer');

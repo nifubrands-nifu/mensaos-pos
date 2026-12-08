@@ -116,6 +116,8 @@ class AttendanceService
             return ['result' => self::NOT_CLOCKED_IN, 'session' => null];
         }
 
+        app(\App\Services\Till\TillService::class)->releaseCashier($staffId);
+
         AuditLogger::log(AuditEvents::ATTENDANCE_CLOCK_OUT, null, [
             'attendance_session_id' => $session->id, 'source' => $source,
         ], null, $staffId);

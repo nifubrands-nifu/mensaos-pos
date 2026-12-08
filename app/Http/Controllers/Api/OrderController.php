@@ -28,6 +28,7 @@ class OrderController extends Controller
         }
 
         $more = array_values(array_filter(array_map('intval', (array) $request->input('table_ids', [])), fn ($t) => $t > 0 && $t !== $tableId));
+        \App\Services\Service\TableAssignments::assertMay($request->user(), array_merge([$tableId], $more));
         $order = $this->orders->openTable($request->user(), $tableId, max(1, (int) $request->input('guest_count', 1)), $more);
 
         return response()->json(['ok' => true, 'order_id' => $order->id, 'revision' => $order->revision]);

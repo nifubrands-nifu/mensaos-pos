@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS POS — Event tickets</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  body{background:var(--navy-800);margin:0;font-family:Inter,sans-serif;color:var(--navy-900);}
+  .top{display:flex;align-items:center;gap:12px;background:var(--navy-950);color:#fff;padding:10px 16px;}
+  .top h1{font-size:20px;margin:0;flex:1;} .top a{color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border-radius:8px;padding:8px 14px;font-weight:600;font-size:13px;}
+  .wrap{max-width:900px;margin:0 auto;padding:12px;display:grid;gap:10px;}
+  .card{background:var(--surface,#fff);border-radius:12px;padding:12px 14px;} .card h2{margin:0 0 6px;font-size:16px;}
+  .muted{color:var(--ink-600);font-size:13px;} .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  input,select{padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit;} input[type=number]{width:72px;}
+  .b{border:0;border-radius:8px;padding:9px 16px;font:600 14px Inter,sans-serif;cursor:pointer;background:var(--gold-500);color:var(--navy-950);min-height:40px;}
+  .code{font:600 15px 'IBM Plex Mono',monospace;letter-spacing:.06em;} .err{background:#8a1f1f;color:#fff;padding:10px 14px;border-radius:10px;}
+  @media print{.top,.noprint{display:none!important;} body{background:#fff;}}
+</style>
+</head>
+<body>
+<div class="top"><a href="/menu">‹ Menu</a><h1>Event tickets</h1></div>
+<div class="wrap">
+  <div id="msg"></div>
+  <div class="card noprint"><h2>Sell tickets</h2><p class="muted">Tickets sold here are on the Back Office stock at once. A PDF ticket is sent to the buyer on WhatsApp when you enter a phone number.</p><div id="events">Loading…</div></div>
+  <div class="card" id="receipt" hidden></div>
+  <div class="card noprint"><h2>Ticket voucher</h2><p class="muted">Some tickets are redeemable vouchers (for example “pay 1,000, spend 1,500”). Look one up, then take the amount off the bill and record it here.</p>
+    <div class="row"><input id="vcode" placeholder="Ticket code" style="flex:1"><button class="b" id="vlook">Look up</button></div><div id="vinfo"></div></div>
+</div>
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = c => (Math.round(c) / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const key = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'k-' + Date.now() + Math.random().toString(16).slice(2);
+  const say = (t, bad) => { $('msg').innerHTML = t ? `<div class="${bad ? 'err' : 'card'}">${esc(t)}</div>` : ''; };
+  let E = [], pending = {};   // one idempotency key per attempt, so a retried tap never sells twice
+  async function api(method, url, body, k) {
+    const r = await fetch(url, { method, headers: Object.assign({ Accept: 'application/json' }, body ? { 'Content-Type': 'application/json', 'Idempotency-Key': k || key() } : {}), body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 401) { location.href = '/'; throw 0; }
+    return r.json().catch(() => ({ ok: false, error: 'Unexpected reply.' }));
+  }
+  function draw() {
+    if (!E.length) { $('events').innerHTML = '<p class="muted">No events are open for sale at the till. Events set to online-only sales do not appear here.</p>'; return; }
+    $('events').innerHTML = E.map(ev => `<div data-ev="${ev.id}"><h2>${esc(ev.name)}</h2><p class="muted">${esc(new Date(ev.starts_at).toLocaleString())}${ev.left != null ? ' · ' + ev.left + ' left overall' : ''}</p>
+      ${ev.types.map(t => `<div class="row"><div><b>${esc(t.name)}</b> — ${money(t.price_cents)}${t.kind === 'voucher' ? ` <span class="muted">(voucher worth ${money(t.voucher_cents)})</span>` : ''}
+        <div class="muted">${esc(t.description || '')}${t.items.length ? ' Includes: ' + t.items.map(i => i.qty + '× ' + esc(i.name)).join(', ') : ''} · ${t.left} left</div></div>
+        <input type="number" min="0" max="${Math.min(50, t.left)}" value="0" data-t="${t.id}" ${t.left < 1 ? 'disabled' : ''}></div>`).join('')}
+      <div class="row"><input data-f="buyer_name" placeholder="Buyer name"><input data-f="phone" placeholder="WhatsApp phone, e.g. 0712…"><select data-f="method"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option><option value="card">Card</option><option value="bank">Bank</option></select><button class="b" data-sell="${ev.id}">Sell</button></div></div>`).join('<hr>');
+  }
+  async function load() { const d = await api('GET', '/api/tickets/events'); if (!d.ok) { say(d.error || 'Could not load events.', true); $('events').textContent = ''; return; } E = d.events; draw(); }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-sell]');
+    if (b) {
+      const box = b.closest('[data-ev]'), qty = {};
+      box.querySelectorAll('input[data-t]').forEach(i => { if (+i.value > 0) qty[i.dataset.t] = +i.value; });
+      if (!Object.keys(qty).length) { say('Choose how many tickets.', true); return; }
+      const f = n => box.querySelector(`[data-f=${n}]`).value.trim();
+      const body = { event_id: +b.dataset.sell, qty, buyer_name: f('buyer_name'), phone: f('phone'), method: f('method') };
+      const sig = JSON.stringify(body); pending[sig] = pending[sig] || key();
+      b.disabled = true; const d = await api('POST', '/api/tickets/sell', body, pending[sig]); b.disabled = false;
+      if (!d.ok) { say(d.error || 'Could not sell.', true); return; }
+      delete pending[sig]; say('');
+      const o = d.order, r = $('receipt'); r.hidden = false;
+      r.innerHTML = `<h2>Ticket receipt ${esc(o.number)}</h2><p>${esc(d.event.name)} · ${esc(new Date(d.event.starts_at).toLocaleString())}</p>
+        ${d.lines.map(l => `<div class="row"><span>${l.qty} × ${esc(l.name)}</span><span>${money(l.total_cents)}</span></div>`).join('')}
+        <div class="row"><b>Total (${esc(o.method)})</b><b>${money(o.total_cents)}</b></div>
+        <p>Codes: ${d.codes.map(c => `<span class="code">${esc(c)}</span>`).join(' · ')}</p>
+        <p class="muted">WhatsApp: ${esc(o.whatsapp || 'no phone given')}. <a href="${esc(o.pdf)}" target="_blank" rel="noopener">Open the PDF ticket</a></p>
+        <button class="b noprint" onclick="window.print()">Print receipt</button>`;
+      load(); return;
+    }
+    if (e.target.id === 'vlook') {
+      const code = $('vcode').value.trim(); if (!code) return;
+      const d = await api('GET', '/api/tickets/voucher/' + encodeURIComponent(code));
+      if (!d.ok) { $('vinfo').innerHTML = `<p class="err">${esc(d.error)}</p>`; return; }
+      const v = d.voucher; const left = v.left_cents != null ? v.left_cents : 0;
+      $('vinfo').innerHTML = `<p><b>${esc(v.state)}</b> — ${esc(v.event || '')} · ${money(left)} left</p>` + (v.state === 'ok' && left > 0 ? `<div class="row"><input id="vamt" type="number" step="0.01" min="0.01" placeholder="Amount" style="width:120px"><input id="vref" placeholder="Bill / order number"><button class="b" id="vgo" data-code="${esc(code)}">Take off the bill</button></div>` : '');
+      return;
+    }
+    if (e.target.id === 'vgo') {
+      const cents = Math.round(parseFloat($('vamt').value || '0') * 100), ref = $('vref').value.trim();
+      if (!cents || !ref) { say('Enter the amount and the bill number.', true); return; }
+      const d = await api('POST', '/api/tickets/voucher/redeem', { code: e.target.dataset.code, cents, ref });
+      if (!d.ok) { say(d.error || 'Could not redeem.', true); return; }
+      say('Voucher used: ' + money(cents) + '. ' + money(d.voucher.left_cents) + ' left. Take ' + money(cents) + ' off the bill.'); $('vinfo').innerHTML = '';
+    }
+  });
+  load();
+})();
+</script>
+</body>
+</html>

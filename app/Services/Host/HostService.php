@@ -49,6 +49,16 @@ class HostService
             'waited_minutes' => max(0, (int) $w->joined_at->diffInMinutes($now)), 'over_quote' => $w->quoted_minutes !== null && $w->joined_at->diffInMinutes($now) > $w->quoted_minutes,
         ])->values();
 
+        $walked = WaitlistEntry::where('status', 'seated')->whereNotNull('order_id')->whereBetween('closed_at', $day)->get()->map(function (WaitlistEntry $w) use ($labels) {
+            $tids = \App\Services\Orders\OrderTables::ids(new \App\Models\Order(['id' => $w->order_id]));
+
+            return ['id' => 'w'.$w->id, 'name' => $w->name, 'guests' => (int) $w->party_size, 'at' => $w->closed_at->copy()->setTimezone(self::tz())->format('H:i'), 'order_id' => $w->order_id, 'walk_in' => true,
+                'tables' => collect($tids)->map(fn ($id) => ['id' => $id, 'label' => $labels[$id] ?? '?'])->values()];
+        })->values();
+        $live = DB::table('orders')->whereIn('id', $walked->pluck('order_id')->merge($seated->pluck('order_id'))->filter()->all())->whereIn('status', \App\Models\Order::LIVE)->pluck('id')->all();
+        $seated = $seated->map(fn ($c) => $c + ['can_move' => in_array($c['order_id'], $live, true)])->values();
+        $walked = $walked->map(fn ($c) => $c + ['can_move' => in_array($c['order_id'], $live, true)])->values();
+
         $soon = $now->copy()->addMinutes((int) $cfg['reserved_ahead_minutes']);
         $reservedSoon = [];
         foreach ($res->where('status', 'booked') as $r) {
@@ -69,7 +79,7 @@ class HostService
         ])->values();
         $free = $sections->flatMap(fn ($s) => $s['tables'])->where('state', 'free');
 
-        return ['ok' => true, 'now' => $now->toIso8601String(), 'expected' => $expected, 'seated' => $seated, 'closed' => $closed, 'waitlist' => $wait, 'sections' => $sections,
+        return ['ok' => true, 'now' => $now->toIso8601String(), 'expected' => $expected, 'seated' => $seated, 'closed' => $closed, 'seated_walkins' => $walked, 'waitlist' => $wait, 'sections' => $sections,
             'summary' => ['expected_parties' => $expected->count(), 'expected_covers' => (int) $expected->sum('guests'), 'arrived' => $expected->where('arrived', true)->count(), 'late' => $expected->where('state', 'late')->count(),
                 'waiting_parties' => $wait->count(), 'waiting_covers' => (int) $wait->sum('party_size'), 'free_tables' => $free->count(), 'free_seats' => (int) $free->sum('seats'), 'seated_parties' => $seated->count()],
             'quote_minutes' => $this->quote($wait->count())];
@@ -186,6 +196,38 @@ class HostService
             AuditLogger::log(AuditEvents::RESERVATION_NO_SHOW, null, ['reservation_id' => $r->id, 'reason' => $reason], null, $staff->id, ['entity_type' => 'reservation', 'entity_id' => $r->id]);
 
             return $r;
+        });
+    }
+
+    /**
+     * A seated party changes its mind: moves their open order to other free table(s). The reservation (if any) follows.
+     *
+     * @param  list<int>  $tableIds
+     */
+    public function moveSeated(Staff $staff, \App\Models\Order $order, array $tableIds): \App\Models\Order
+    {
+        $ids = collect($tableIds)->map(fn ($i) => (int) $i)->filter()->unique()->values();
+        if ($ids->isEmpty()) {
+            throw new ApiException('Choose the table to move them to.', 'TABLE_REQUIRED', 422);
+        }
+
+        return DB::transaction(function () use ($staff, $order, $ids) {
+            $order = \App\Models\Order::lockForUpdate()->findOrFail($order->id);
+            if (! $order->isLive() || $order->order_type !== 'table') {
+                throw new ApiException('Only a table with an open order can be moved.', 'BAD_STATE', 409);
+            }
+            if ($order->status === 'guest_bill_printed' || \App\Models\GuestBill::where('order_id', $order->id)->where('status', 'active')->exists()) {
+                throw new ApiException('A guest bill is printed for this order. Void it first, then move the guests.', 'GUEST_BILL_PRINTED', 409);
+            }
+            $from = \App\Services\Orders\OrderTables::ids($order);
+            if ($from === $ids->all()) {
+                throw new ApiException('They are already at that table.', 'BAD_REQUEST', 422);
+            }
+            \App\Services\Orders\OrderTables::assign($order, $ids->all());   // throws TABLE_TAKEN when another order holds one
+            Reservation::where('order_id', $order->id)->whereIn('status', ['seated'])->get()->each(fn (Reservation $r) => $r->update(['table_ids' => $ids->all()]));
+            AuditLogger::log(AuditEvents::ORDER_TRANSFERRED, $order->id, ['type' => 'host_move', 'from_tables' => $from, 'to_tables' => $ids->all()], null, $staff->id, ['entity_type' => 'order', 'entity_id' => $order->id]);
+
+            return $order->refresh();
         });
     }
 

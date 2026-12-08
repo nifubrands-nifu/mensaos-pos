@@ -52,9 +52,10 @@ $qs = fn (Illuminate\Http\Request $r) => $r->getQueryString() ? '?'.$r->getQuery
 foreach (glob(resource_path('pages/*.html')) ?: [] as $file) {
     $page = basename($file, '.html');
     // The page is a plain file, with the few venue settings the screens need written in (currency), so no screen has to guess them.
-    $serve = fn () => response(str_replace('</head>', '<script>window.POS='.json_encode(['currency' => (string) config('pos.currency_symbol', '')], JSON_HEX_TAG | JSON_HEX_AMP).';</script><script src="/assets/js/touch-keyboard.js" defer></script></head>', file_get_contents($file), $n), 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+    $serve = fn () => response(str_replace('</head>', '<script>window.POS='.json_encode(['currency' => (string) config('pos.currency_symbol', '')], JSON_HEX_TAG | JSON_HEX_AMP).';</script><link rel="manifest" href="/manifest.webmanifest"><script src="/assets/js/splash.js"></script><script src="/assets/js/touch-keyboard.js" defer></script></head>', file_get_contents($file), $n), 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     $path = $page === 'index' ? '/' : '/'.$page;
-    Route::get($path, $serve);
+    $route = Route::get($path, $serve);
+    in_array($page, \App\Http\Middleware\MenuScopeGuard::PAGES, true) && $route->middleware(\App\Http\Middleware\MenuScopeGuard::class);
     Route::get('/'.$page.'.html', fn (Illuminate\Http\Request $r) => redirect($path.$qs($r), 301));
     if ($page === 'index') {
         Route::get('/index', fn (Illuminate\Http\Request $r) => redirect('/'.$qs($r), 301));

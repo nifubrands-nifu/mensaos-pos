@@ -1,3 +1,18 @@
+## 2026-12-07k
+- The advanced menu limit also holds for screens opened by address or from another screen: a person whose designation does not include a management screen (Reports, Tools, Plugins, Host stand, ...) is sent back to the menu. Work screens are never blocked.
+
+## 2026-12-07j
+- Out-of-stock list with a count: an item set to "2 remaining" stays on sale and its tile shows "2 left" at the top; the count follows what is on the open order, and orders cannot take more than is left (other open orders' unsent lines count too). When the count reaches 0 the item shows as out of stock and cannot be ordered. Only items with no count, or a count of 0, are greyed out.
+
+## 2026-12-07i
+- Removed buttons that did nothing: "Exit to Windows" and the power button on the advanced menu (menu and orders screens), the power button on the sign-in screen, the Banquet button on the order screen, and the Search and Home buttons on the out-of-stock screen. The Plugins and Tools buttons on the orders screen now open their pages. Lock screen remains.
+
+## 2026-12-07h
+- Cash drawer: connector, command (standard, real-time, both) and pulse length are settings; "open for" chooses cash sales, cash refunds, cash in/out and no-sale. Cash refunds and cash in/out now open the drawer.
+- Sync: when the background scheduler is not running the page ticks every 8 seconds and does the fast Back Office check itself; a connection light (green, amber, red) shows state and waiting sales.
+- Licence: a till that has not confirmed its licence for 30 days says so. Trading is never stopped by the licence.
+- Splash screen and web manifest (install as an app window).
+
 ## 2026-11-30c
 - Tests: demo open orders no longer block till-close tests (opt-out `$demoOrders`), fixture plugins load beside the real ones (`pos.plugins_also`), floor layout tests follow the back-office-owns-layout rule.
 

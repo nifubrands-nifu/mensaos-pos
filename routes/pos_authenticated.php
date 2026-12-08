@@ -32,6 +32,8 @@ use App\Http\Controllers\Api\PaymentWebhookController;
 use App\Http\Controllers\Api\PluginController;
 use App\Http\Controllers\Api\OrderWorkflowController;
 use App\Http\Controllers\Api\TabController;
+use App\Http\Controllers\Api\TableAssignmentController;
+use App\Http\Controllers\Api\TicketSalesController;
 use App\Http\Controllers\Api\TableController;
 use App\Http\Controllers\Api\TakeoutController;
 use App\Http\Controllers\Api\ToolsController;
@@ -160,10 +162,25 @@ return function () {
                 Route::post('reservations/{reservation}/arrive', [HostController::class, 'arrive'])->whereNumber('reservation');
                 Route::post('reservations/{reservation}/seat', [HostController::class, 'seat'])->whereNumber('reservation');
                 Route::post('reservations/{reservation}/no-show', [HostController::class, 'noShow'])->whereNumber('reservation');
+                Route::post('orders/{order}/move', [HostController::class, 'move'])->whereNumber('order');
                 Route::post('waitlist', [HostController::class, 'walkIn']);
                 Route::post('waitlist/{entry}/seat', [HostController::class, 'seatWalkIn'])->whereNumber('entry');
                 Route::post('waitlist/{entry}/drop', [HostController::class, 'dropWalkIn'])->whereNumber('entry');
             });
+        });
+
+        Route::get('redeem/check', [PaymentController::class, 'redeemCheck'])->middleware('permission:PAYMENT_TAKE');
+
+        Route::middleware('permission:PAYMENT_TAKE')->prefix('tickets')->group(function () {
+            Route::get('events', [TicketSalesController::class, 'events']);
+            Route::post('sell', [TicketSalesController::class, 'sell'])->middleware('idempotent');
+            Route::get('voucher/{code}', [TicketSalesController::class, 'voucher']);
+            Route::post('voucher/redeem', [TicketSalesController::class, 'redeem'])->middleware('idempotent');
+        });
+
+        Route::middleware('permission:TABLE_ASSIGN')->prefix('table-assignments')->group(function () {
+            Route::get('/', [TableAssignmentController::class, 'show']);
+            Route::put('{staff}', [TableAssignmentController::class, 'update'])->whereNumber('staff')->middleware('idempotent');
         });
 
         Route::middleware('permission:FLOOR_LAYOUT')->prefix('floor')->group(function () {

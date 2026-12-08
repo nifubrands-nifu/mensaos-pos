@@ -154,7 +154,7 @@ class CatalogPresenter
                     ->whereIn('size_id', $item->sizeScale->sizes->pluck('id'))->get()
                     ->groupBy('size_id')->map(fn ($r) => $r->pluck('modifier_option_id')->all())->all()
                 : [],
-            'out_of_stock' => $oos !== null,
+            'out_of_stock' => $oos !== null && ($oos->balance === null || (float) $oos->balance <= 0),   // a counted item ("2 left") is still sold until the count is used up
             'balance' => $oos?->balance,
             'shelf_portions' => \App\Services\Shelf\ShelfLife::portionsForCashier()[$item->id] ?? null,   // unexpired portions of a dish cooked ahead (only when the Back Office shows them to cashiers)
         ];

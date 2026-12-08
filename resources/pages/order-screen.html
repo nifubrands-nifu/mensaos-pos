@@ -303,6 +303,9 @@
     rotate:-45deg;
   }
   .category-btn{position:relative;}
+  .oos-left{position:absolute;top:4px;right:6px;z-index:2;background:#F5B93A;color:#3B2A00;font:700 11px/1 system-ui,sans-serif;padding:3px 7px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
+  .oos-left--none{background:#FD6E88;color:#fff}
+  .category-btn.is-oos .oos-left{filter:none}
 
   .menu-nav{
     display:flex; align-items:center; gap:10px;
@@ -698,10 +701,6 @@
       </button>
     </div>
     <div class="bottombar__group">
-      <button>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l4 6-10 14L2 8Z"/></svg>
-        Banquet
-      </button>
       <button id="btnCashRegister" title="Go to payment">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h4M7 16h4"/></svg>
         Payment

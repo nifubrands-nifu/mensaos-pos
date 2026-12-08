@@ -54,6 +54,12 @@ class StaffApplier
                 $dept = is_array($row['department'] ?? null) ? $row['department'] : null;
                 $data = ['name' => mb_substr($name, 0, 80), 'role' => $role, 'is_active' => $active, 'synced_at' => now(),
                     'department_code' => $dept ? mb_substr((string) ($dept['code'] ?? ''), 0, 8) ?: null : null, 'department_name' => $dept ? mb_substr((string) ($dept['name'] ?? ''), 0, 80) ?: null : null];
+                $home = (string) ($row['home'] ?? '');
+                $data['home_screen'] = isset(Staff::HOMES[$home]) ? $home : null;
+                $menu = $row['menu'] ?? null;
+                $data['menu_scope'] = is_array($menu) ? array_values(array_filter($menu, fn ($m) => is_string($m) && preg_match('/^[a-z_]+\.[a-z_]+$/', $m))) : null;
+                $data['settle_extra'] = (bool) ($row['settle_extra'] ?? false);
+                $data['settle_override'] = (bool) ($row['settle_override'] ?? false);
                 if (! empty($row['pin_hash'])) {
                     $data['pin_hash'] = (string) $row['pin_hash'];
                 }

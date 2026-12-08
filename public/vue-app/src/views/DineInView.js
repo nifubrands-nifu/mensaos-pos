@@ -455,6 +455,8 @@ export default {
       SECTIONS: LOCAL_SECTIONS,
       currentSection: 'Bar',
       usingLiveData: false,
+      restricted: false,
+      nothingAssigned: false,
       modalOpen: false,
       modalTable: null,
       pressTimer: null,
@@ -525,6 +527,9 @@ export default {
         }));
       });
       this.SECTIONS = out;
+      if (!out[this.currentSection]) this.currentSection = Object.keys(out)[0] || this.currentSection;
+      this.restricted = !!data.restricted;
+      this.nothingAssigned = !!data.nothing_assigned;
       this.usingLiveData = true;
     },
     onPress(table) {
@@ -613,6 +618,8 @@ export default {
           <span><i style="background:#C1443A"></i>Urgent</span>
           <span style="opacity:.7; font-style:italic;">Tap to open · hold for details</span>
         </div>
+        <div v-if="restricted && nothingAssigned" class="legend" style="font-size:15px;padding:18px;"><b>No tables are assigned to you yet.</b>&nbsp;Ask your manager or supervisor. You can still take orders on a tab or take-out from the Orders screen.</div>
+        <div v-else-if="restricted" class="legend" style="opacity:.8"><span>Showing only the tables and sections assigned to you. Tabs are open to everyone.</span></div>
         <div class="floor-canvas">
           <div v-for="t in currentTables" :key="t.id"
                class="table" :class="['table--' + t.shape, 'table--' + t.status]"

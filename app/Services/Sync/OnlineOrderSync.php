@@ -39,6 +39,7 @@ class OnlineOrderSync
                 }
                 $done && $http()->post('online-orders/ack', ['refs' => $done]);
             }
+            $this->pushStock($http);
             $states = $this->states();
             if ($states) {
                 $http()->post('online-orders/states', ['states' => $states]);
@@ -49,6 +50,17 @@ class OnlineOrderSync
         }
 
         return $out;
+    }
+
+    /** Tell the Back Office what is fully out of stock here (no balance left), so the websites stop offering it. A limited balance is not "sold out". */
+    private function pushStock(callable $http): void
+    {
+        try {
+            $skus = \App\Models\Catalog\OutOfStock::with('item:id,sku')->get()->filter(fn ($r) => $r->balance === null || (float) $r->balance <= 0)->map(fn ($r) => $r->item?->sku)->filter()->values()->all();
+            $http()->post('online-orders/stock', ['skus' => $skus]);
+        } catch (\Throwable $e) {
+            Log::info('online stock: '.$e->getMessage());
+        }
     }
 
     /** The person the order is entered as: someone who may create delivery orders (the Back Office System Admin always can). */

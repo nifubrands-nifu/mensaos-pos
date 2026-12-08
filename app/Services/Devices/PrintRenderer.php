@@ -193,7 +193,7 @@ class PrintRenderer
         $sym = (string) config('pos.currency_symbol', '');
         $vars = ['order' => $d['order'], 'date' => $d['date']];
         $e = (new EscPos($w, $profile))->template($tpl);
-        $e->align('center')->bold(true)->size($tpl['big_title'] ? 2 : 1)->line(PrintTemplates::fill($tpl['title'], $vars))->size(1)->bold(false);
+        $e->brand()->align('center')->bold(true)->size($tpl['big_title'] ? 2 : 1)->line(PrintTemplates::fill($tpl['title'], $vars))->size(1)->bold(false);
         foreach ($tpl['header'] as $h) {
             ($l = PrintTemplates::fill($h, $vars)) !== '' && $e->line($l);
         }
@@ -269,7 +269,7 @@ class PrintRenderer
         $vars = ['order' => $d['order'], 'date' => $d['date']];
         $t = $d['t'];
         $e = (new EscPos($w, $profile))->template($tpl);
-        $e->align('center')->bold(true)->size($tpl['big_title'] ? 2 : 1)->line(PrintTemplates::fill($tpl['title'], $vars))->size(1)->bold(false);
+        $e->brand()->align('center')->bold(true)->size($tpl['big_title'] ? 2 : 1)->line(PrintTemplates::fill($tpl['title'], $vars))->size(1)->bold(false);
         foreach ($tpl['header'] as $h) {
             ($l = PrintTemplates::fill($h, $vars)) !== '' && $e->line($l);
         }
@@ -358,7 +358,7 @@ class PrintRenderer
         $show = $tpl['show'];
         $vars = ['order' => $d['order'], 'date' => now()->format('d/m/Y H:i')];
         $e = (new EscPos($w, $profile))->template($tpl);
-        $e->align('center')->bold(true)->size($tpl['big_title'] ? 2 : 1)->line(PrintTemplates::fill($tpl['title'], $vars))->size(1)->bold(false);
+        $e->brand()->align('center')->bold(true)->size($tpl['big_title'] ? 2 : 1)->line(PrintTemplates::fill($tpl['title'], $vars))->size(1)->bold(false);
         foreach ($tpl['header'] as $h) {
             ($l = PrintTemplates::fill($h, $vars)) !== '' && $e->line($l);
         }
@@ -407,7 +407,7 @@ class PrintRenderer
         $show = $tpl['show'];
         $vars = ['order' => (string) $job->order_id, 'date' => now()->format('d/m/Y H:i')];
         $e = (new EscPos($w, $profile))->template($tpl);
-        $e->align('center')->bold(true)->size($tpl['big_title'] ? 2 : 1)->line(PrintTemplates::fill($tpl['title'], $vars))->size(1)->bold(false);
+        $e->brand()->align('center')->bold(true)->size($tpl['big_title'] ? 2 : 1)->line(PrintTemplates::fill($tpl['title'], $vars))->size(1)->bold(false);
         foreach ($tpl['header'] as $h) {
             ($l = PrintTemplates::fill($h, $vars)) !== '' && $e->line($l);
         }

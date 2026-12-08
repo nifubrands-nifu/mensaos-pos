@@ -126,6 +126,7 @@ final class SyncConfig
                 'name' => (string) ($t['name'] ?? $t['code'] ?? 'Payment'),
                 'family' => (string) ($t['data']['family'] ?? 'other') ?: 'other',
                 'requires_reference' => (bool) ($t['data']['requires_reference'] ?? false),
+                'redeem' => in_array(($t['data']['redeem'] ?? ''), ['voucher', 'coupon', 'points'], true) ? $t['data']['redeem'] : null,
             ];
         }
 

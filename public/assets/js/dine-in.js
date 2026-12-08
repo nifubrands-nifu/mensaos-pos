@@ -110,6 +110,7 @@
         SECTIONS = normalizeApiSections(data.sections);
         SERVICE = data.service || SERVICE;
         usingLiveData = true;
+        if (data.nothing_assigned) setTimeout(() => { const c = document.getElementById('floorCanvas'); if (c) c.innerHTML = '<p style="padding:24px;font-size:16px"><b>No tables are assigned to you yet.</b> Ask your manager or supervisor. You can still take orders on a tab.</p>'; }, 0);
       })
       .catch(() => {
         SECTIONS = LOCAL_SECTIONS; // keep the static demo experience

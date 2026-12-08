@@ -22,6 +22,7 @@ class ActionRegistry
         $permissions = $staff->permissionCodes();
         $views = $staff->allowedViews();
         $out = [];
+        $scope = is_array($staff->menu_scope) ? $staff->menu_scope : null;   // the Back Office limits this designation's advanced menu to these buttons
 
         foreach (config('pos.dashboard_actions') as $id => $def) {
             $entry = ['label' => $def['label'], 'state' => self::ENABLED];
@@ -36,6 +37,10 @@ class ActionRegistry
             $allowed = (! isset($def['permission']) || in_array($def['permission'], $permissions, true))
                 && (! isset($def['view']) || in_array($def['view'], $views, true))
                 && (! isset($def['roles']) || in_array($staff->role, $def['roles'], true));
+
+            if ($scope !== null && ! in_array($id, $scope, true) && ! str_starts_with($id, 'session.') && $id !== 'nav.back') {
+                $allowed = false;
+            }
 
             if (! $allowed) {
                 $entry['state'] = self::HIDDEN;

@@ -54,8 +54,9 @@
       <div class="acts">${r.state === 'pending' ? '<span class="meta">Confirm it in the Back Office first.</span>' : `
         ${r.arrived ? '' : `<button class="b" data-do="arrive" data-id="${r.id}">Arrived</button>`}<button class="b go" data-do="seatres" data-id="${r.id}">Seat…</button>
         ${r.minutes_to <= 0 ? `<button class="b warn" data-do="noshow" data-id="${r.id}">No-show</button>` : ''}`}</div></div>`).join('');
-    const seated = B.seated.length ? `<div class="sectionname">Seated today (${B.seated.length})</div>` + B.seated.map(r => `<div class="card"><div class="row"><div><span class="name">${esc(r.name)}</span><div class="meta">${r.guests} guests · ${r.tables.map(t => esc(t.label)).join(', ') || 'tab'}</div></div><div class="time">${esc(r.at)}</div></div></div>`).join('') : '';
-    $('arrivals').innerHTML = (list || '<div class="empty">No more bookings expected today.</div>') + seated;
+    const seated = B.seated.length ? `<div class="sectionname">Seated today (${B.seated.length})</div>` + B.seated.map(r => `<div class="card"><div class="row"><div><span class="name">${esc(r.name)}</span><div class="meta">${r.guests} guests · ${r.tables.map(t => esc(t.label)).join(', ') || 'tab'}</div></div><div class="time">${esc(r.at)}</div></div>${r.can_move ? `<div class="acts"><button class="b" data-do="move" data-id="${r.order_id}">Move…</button></div>` : ''}</div>`).join('') : '';
+    const walked = (B.seated_walkins || []).length ? `<div class="sectionname">Walk-ins seated today (${B.seated_walkins.length})</div>` + B.seated_walkins.map(r => `<div class="card"><div class="row"><div><span class="name">${esc(r.name)}</span><div class="meta">${r.guests} guests · ${r.tables.map(t => esc(t.label)).join(', ') || 'tab'}</div></div><div class="time">${esc(r.at)}</div></div>${r.can_move ? `<div class="acts"><button class="b" data-do="move" data-id="${r.order_id}">Move…</button></div>` : ''}</div>`).join('') : '';
+    $('arrivals').innerHTML = (list || '<div class="empty">No more bookings expected today.</div>') + seated + walked;
   }
 
   function renderWait() {
@@ -80,7 +81,7 @@
     if (!seating) { bar.classList.remove('on'); return; }
     const labels = [...seating.picked].map(id => { for (const s of B.sections) for (const t of s.tables) if (t.id === id) return t.label; return '?'; });
     const seats = [...seating.picked].reduce((n, id) => { for (const s of B.sections) for (const t of s.tables) if (t.id === id) return n + t.seats; return n; }, 0);
-    $('seatText').innerHTML = `Seat <b>${esc(seating.name)}</b> (${seating.guests}) — ${labels.length ? 'table ' + esc(labels.join(' + ')) + (seats < seating.guests ? ` · only ${seats} seats` : '') : 'tap a free table; tap more to join tables'}`;
+    $('seatText').innerHTML = `${seating.kind === 'move' ? 'Move' : 'Seat'} <b>${esc(seating.name)}</b> (${seating.guests}) — ${labels.length ? 'table ' + esc(labels.join(' + ')) + (seats < seating.guests ? ` · only ${seats} seats` : '') : 'tap a free table; tap more to join tables'}`;
     $('seatGo').disabled = !seating.picked.size; bar.classList.add('on');
   }
 
@@ -88,6 +89,13 @@
     const o = kind === 'res' ? B.expected.find(r => r.id === id) : B.waitlist.find(w => w.id === id);
     if (!o) return;
     seating = { kind, id, name: o.name, guests: o.guests || o.party_size, picked: new Set(kind === 'res' ? (o.tables || []).map(t => t.id).filter(tid => B.sections.some(s => s.tables.some(t => t.id === tid && t.state !== 'occupied'))) : []) };
+    render();
+  }
+
+  function startMove(orderId) {
+    const o = [...B.seated, ...(B.seated_walkins || [])].find(r => r.order_id === orderId);
+    if (!o) return;
+    seating = { kind: 'move', id: orderId, name: o.name, guests: o.guests, picked: new Set() };
     render();
   }
 
@@ -99,6 +107,7 @@
     if (d === 'arrive') await act('POST', `api/host/reservations/${id}/arrive`, {}, 'Marked as arrived.');
     else if (d === 'seatres') startSeat('res', id);
     else if (d === 'seatwait') startSeat('wait', id);
+    else if (d === 'move') startMove(id);
     else if (d === 'dropwait') { if (await PosModal.confirm({ title: 'Remove this party?', message: 'They come off the waiting list.', okLabel: 'Remove', danger: true })) await act('POST', `api/host/waitlist/${id}/drop`, {}, 'Removed.'); }
     else if (d === 'noshow') { noId = id; $('nr').value = ''; $('dNo').showModal(); }
   });
@@ -108,6 +117,7 @@
   $('seatCancel').onclick = () => { seating = null; render(); };
   $('seatGo').onclick = async () => {
     if (!seating) return; const s = seating, ids = [...s.picked];
+    if (s.kind === 'move') { const m = await act('POST', `api/host/orders/${s.id}/move`, { table_ids: ids }, 'Moved. The order follows them to the new table.'); if (m) { seating = null; render(); } return; }
     const d = await act('POST', s.kind === 'res' ? `api/host/reservations/${s.id}/seat` : `api/host/waitlist/${s.id}/seat`, { table_ids: ids }, 'Seated. The order is open on the table.');
     if (d) { seating = null; render(); if (d.order_id && await PosModal.confirm({ title: 'Seated', message: 'Open the order now?', okLabel: 'Open order', cancelLabel: 'Later' })) window.location.href = 'order-screen?order=' + d.order_id; }
   };

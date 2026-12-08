@@ -40,6 +40,53 @@ class TillService
     }
 
     /** The cashier's open shift; throws when there is none. Everything that takes or pays out money goes through this. */
+    /** Asks the Back Office which of this shift's ticket orders were refunded since, and takes them out of the shift. Quiet when it cannot be reached. */
+    public function refreshTicketRefunds(int $shiftId): void
+    {
+        $rows = \Illuminate\Support\Facades\DB::table('shift_ticket_sales')->where('shift_id', $shiftId)->whereNull('refunded_at')->pluck('order_number')->all();
+        if (! $rows || ! config('pos.sync.url') || ! config('pos.sync.token')) {
+            return;
+        }
+        try {
+            $st = app(\App\Services\Sync\BoTickets::class)->orderStatuses($rows);
+            $gone = array_keys(array_filter($st, fn ($v) => $v === 'refunded'));
+            $gone && \Illuminate\Support\Facades\DB::table('shift_ticket_sales')->whereIn('order_number', $gone)->update(['refunded_at' => now()]);
+        } catch (\Throwable) {
+        }
+    }
+
+    /**
+     * The shift a bill is settled into, and who may settle it. The cashier is whoever settles the first order of the shift (a manager or owner settling
+     * does not become the cashier); they stay cashier until they are changed or clock out. Anyone else is refused, unless the Back Office allows more
+     * cashiers (settle_extra) or they are a manager / owner allowed to settle (settle_override). Someone with no shift of their own settles into the
+     * open shift of the till.
+     */
+    public function settleShift(Staff $staff): TillShift
+    {
+        $shift = $this->current($staff->id) ?? TillShift::where('status', 'open')->orderByDesc('id')->first()
+            ?? throw new ApiException('There is no open till shift. Open one, with its opening amount, before taking payments.', 'NO_OPEN_SHIFT', 409, ['shift_required' => true]);
+        if ($staff->settle_override || $staff->isManager()) {
+            return $shift;
+        }
+        $rec = $shift->cashier_staff_id;
+        if (! $rec) {
+            TillShift::whereKey($shift->id)->whereNull('cashier_staff_id')->update(['cashier_staff_id' => $staff->id]);
+            $shift->refresh();
+            $rec = $shift->cashier_staff_id;
+            $rec && AuditLogger::log(AuditEvents::TILL_CASHIER_SET, null, ['shift_id' => $shift->id, 'cashier_of_record' => $staff->name], $staff->id, $staff->id, ['entity_type' => 'till_shift', 'entity_id' => $shift->id]);
+        }
+        if ((int) $rec === (int) $staff->id || $staff->settle_extra) {
+            return $shift;
+        }
+        throw new ApiException(((string) Staff::find($rec)?->name ?: 'Another cashier').' is the cashier on this shift and settles the bills. Ask them, or a manager, or have the Back Office allow more cashiers.', 'NOT_THE_CASHIER', 403);
+    }
+
+    /** A person who clocks out stops being the cashier; the next cashier to settle an order takes over. */
+    public function releaseCashier(int $staffId): void
+    {
+        TillShift::where('status', 'open')->where('cashier_staff_id', $staffId)->update(['cashier_staff_id' => null]);
+    }
+
     public function ensure(int $staffId): TillShift
     {
         return $this->current($staffId) ?? throw new ApiException('You have no open till shift. Open one, with your opening amount, before taking payments or moving cash.', 'NO_OPEN_SHIFT', 409, ['shift_required' => true]);
@@ -185,7 +232,13 @@ class TillService
         foreach ($pay->groupBy('tender_label') as $label => $rows) {
             $byMethod[] = ['label' => $label, 'count' => $rows->count(), 'amount' => TotalsService::fmt($this->cents($rows->sum('amount')))];
         }
-        $cashSales = $this->cents($pay->where('method', 'cash')->sum('amount'));
+        $this->refreshTicketRefunds($s->id);
+        $tk = \Illuminate\Support\Facades\DB::table('shift_ticket_sales')->where('shift_id', $s->id)->whereNull('refunded_at')->get();
+        foreach ($tk->groupBy('method') as $m => $rows) {
+            $byMethod[] = ['label' => 'Event tickets ('.ucfirst((string) $m).')', 'count' => $rows->count(), 'amount' => TotalsService::fmt($this->cents($rows->sum('amount')))];
+        }
+        $ticketCash = $this->cents($tk->where('method', 'cash')->sum('amount'));
+        $cashSales = $this->cents($pay->where('method', 'cash')->sum('amount')) + $ticketCash;
         $mv = CashMovement::where('shift_id', $s->id)->get();
         $dep = $this->cents($mv->where('type', 'deposit')->sum('amount'));
         $wd = $this->cents($mv->where('type', 'withdrawal')->sum('amount'));
@@ -196,12 +249,13 @@ class TillService
 
         return [
             'id' => $s->id, 'status' => $s->status, 'cashier_id' => $s->cashier_id,
-            'cashier' => Staff::find($s->cashier_id)?->name,
+            'cashier' => Staff::find($s->cashier_staff_id ?: ($s->cashier_staff_id === null && $s->closed_at ? $s->cashier_id : 0))?->name,
             'opened_at' => $s->opened_at?->toIso8601String(), 'closed_at' => $s->closed_at?->toIso8601String(),
             'opening_float' => TotalsService::fmt($float), 'open_note' => $s->open_note,
-            'opened_by' => $s->opened_by_id && (int) $s->opened_by_id !== (int) $s->cashier_id ? Staff::find($s->opened_by_id)?->name : null,
-            'sales_total' => TotalsService::fmt($this->cents($pay->sum('amount'))),
-            'sales_count' => $pay->count(),
+            'opened_by' => Staff::find($s->opened_by_id ?: $s->cashier_id)?->name,
+            'sales_total' => TotalsService::fmt($this->cents($pay->sum('amount')) + $this->cents($tk->sum('amount'))),
+            'sales_count' => $pay->count() + $tk->count(),
+            'ticket_sales' => TotalsService::fmt($this->cents($tk->sum('amount'))),
             'by_method' => $byMethod,
             'cash_sales' => TotalsService::fmt($cashSales),
             'deposits' => TotalsService::fmt($dep), 'withdrawals' => TotalsService::fmt($wd),
@@ -280,7 +334,14 @@ class TillService
         $out = $this->summary($shift->refresh());
         // A no-sale only has a point if the drawer really opens, and the cashier is told whether it did.
         if ($type === 'no_sale') {
-            $out['drawer'] = app(\App\Services\Devices\DeviceService::class)->openDrawer($staff->id);
+            $out['drawer'] = app(\App\Services\Devices\DeviceService::class)->openDrawer($staff->id, null, 'no_sale');
+        } else {
+            // Cash put in or taken out: the cashier needs the drawer open to do it
+            try {
+                $out['drawer'] = app(\App\Services\Devices\DeviceService::class)->openDrawer($staff->id, null, 'movement');
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return $out;
@@ -335,7 +396,7 @@ class TillService
                 return $r;
             }
             $closed = $r['shift'];
-            TillShift::create(['cashier_id' => $to->id, 'status' => 'open', 'opening_float' => $closed->counted_cash, 'opened_at' => now(),
+            TillShift::create(['cashier_id' => $to->id, 'cashier_staff_id' => $to->id, 'status' => 'open', 'opening_float' => $closed->counted_cash, 'opened_at' => now(),
                 'open_note' => 'Handed over from '.$staff->name, 'opened_by_id' => $staff->id]);
             AuditLogger::log(AuditEvents::TILL_HANDOVER, null, ['from' => $staff->id, 'to' => $to->id, 'counted' => TotalsService::fmt($this->cents($closed->counted_cash))],
                 $by?->id, $staff->id, ['entity_type' => 'till_shift', 'entity_id' => $closed->id]);

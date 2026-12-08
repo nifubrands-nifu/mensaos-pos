@@ -29,7 +29,6 @@ class DashboardTest extends PosApiTestCase
         $this->assertSame('enabled', $a['cash.closed_orders']['state']);
         $this->assertSame('order-lists?view=closed', $a['cash.closed_orders']['href']);
         $this->assertArrayNotHasKey('employees.substitute_card', $a, 'card substitution was removed');
-        $this->assertSame('disabled', $a['nav.exit_windows']['state']);
         $this->assertSame('enabled', $a['session.lock']['state']);
         $this->assertSame('enabled', $a['service.quick_receipt']['state']);
     }
@@ -39,7 +38,6 @@ class DashboardTest extends PosApiTestCase
         $a = $this->signIn('James')->getJson('/api/dashboard/actions')->assertOk()->json('actions');
 
         $this->assertSame('hidden', $a['cash.deposit']['state']);
-        $this->assertSame('hidden', $a['nav.exit_windows']['state']);
         $this->assertSame('enabled', $a['nav.orders']['state']);
         $this->assertSame('hidden', $a['service.quick_receipt']['state']);
     }

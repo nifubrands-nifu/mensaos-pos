@@ -122,4 +122,22 @@ class KdsTeamTest extends PosApiTestCase
         config(['pos.sync.url' => '', 'pos.sync.token' => '']);
         $this->postJson('/api/sync/tick')->assertOk()->assertJsonPath('configured', false)->assertJsonPath('ran', false);
     }
+
+    public function test_the_connection_light_follows_what_is_waiting_and_what_failed(): void
+    {
+        config(['pos.sync.url' => '', 'pos.sync.token' => '']);
+        $this->postJson('/api/sync/tick')->assertOk()->assertJsonPath('light', 'grey');
+
+        config(['pos.sync.url' => 'https://bo.test', 'pos.sync.token' => 'tok', 'pos.sync.auto' => false]);
+        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response([], 500)]);
+        \App\Services\Sync\SyncState::put('scheduler_at', now()->toIso8601String());
+        \App\Services\Sync\SyncState::put('last_pull_at', now()->toIso8601String());
+        $this->postJson('/api/sync/tick')->assertOk()->assertJsonPath('light', 'green')->assertJsonPath('scheduler', true);
+        \Illuminate\Support\Facades\DB::table('sync_outbox')->insert(['event_id' => 'e1', 'type' => 'order.closed', 'occurred_at' => now(), 'payload' => '{}']);
+        $this->postJson('/api/sync/tick')->assertOk()->assertJsonPath('light', 'amber')->assertJsonPath('queued', 1);
+        \App\Services\Sync\SyncState::put('last_pull_at', now()->subMinutes(10)->toIso8601String());
+        \App\Services\Sync\SyncState::put('last_push_at', null);
+        \App\Services\Sync\SyncState::put('last_error', 'pull: timeout');
+        $this->postJson('/api/sync/tick')->assertOk()->assertJsonPath('light', 'red');
+    }
 }

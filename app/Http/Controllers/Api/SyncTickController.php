@@ -22,7 +22,26 @@ class SyncTickController extends Controller
     public function __invoke(SyncService $sync): JsonResponse
     {
         if (! Journal::enabled() || ! config('pos.sync.auto', true)) {
-            return response()->json(['ok' => true, 'configured' => Journal::enabled(), 'ran' => false]);
+            return response()->json(['ok' => true, 'configured' => Journal::enabled(), 'ran' => false] + (Journal::enabled() ? $this->light(false) : ['light' => 'grey', 'queued' => 0, 'scheduler' => true, 'since' => null]));
+        }
+        // Where the background scheduler is not running (or has stopped), this page tick does its job: the 2-second "did the Back Office change anything?" check.
+        $schedAt = SyncState::get('scheduler_at');
+        $schedulerAlive = $schedAt && now()->diffInSeconds(\Illuminate\Support\Carbon::parse($schedAt), true) < 150;
+        if (! $schedulerAlive && ! SyncState::get('fenced')) {
+            try {
+                $pl = Cache::lock('sync-pulse', 20);
+                if ($pl->get()) {
+                    try {
+                        config(['pos.sync.timeout' => 4]);
+                        $sync->pulse();
+                        $pulsed = true;
+                    } finally {
+                        $pl->release();
+                    }
+                }
+            } catch (Throwable $e) {
+                report($e);
+            }
         }
         $last = SyncState::get('last_attempt_at');
         $due = ! $last || now()->diffInSeconds(\Illuminate\Support\Carbon::parse($last), true) >= self::EVERY_SECONDS;
@@ -54,6 +73,24 @@ class SyncTickController extends Controller
             }
         }
 
-        return response()->json(['ok' => true, 'configured' => true, 'ran' => $ran, 'last_pull_at' => SyncState::get('last_pull_at'), 'last_error' => SyncState::get('last_error')]);
+        return response()->json(['ok' => true, 'configured' => true, 'ran' => $ran, 'last_pull_at' => SyncState::get('last_pull_at'), 'last_error' => SyncState::get('last_error')] + $this->light($pulsed ?? false));
+    }
+
+    /**
+     * What the connection light shows: green (everything sent and the Back Office answered lately), amber (sales still waiting to be sent), red (the Back Office
+     * has not answered for a while; the till keeps selling and sends everything when it is back), grey (this till is not connected, which is normal when it runs alone).
+     *
+     * @return array{light: string, queued: int, scheduler: bool, since: ?string}
+     */
+    private function light(bool $pulsed): array
+    {
+        $queued = (int) \Illuminate\Support\Facades\DB::table('sync_outbox')->whereNull('sent_at')->where(fn ($q) => $q->whereNull('last_error')->orWhere('last_error', 'not like', 'Rejected:%'))->count();
+        $okAt = collect([SyncState::get('last_pull_at'), SyncState::get('last_push_at'), SyncState::get('heartbeat_at')])->filter()->map(fn ($v) => \Illuminate\Support\Carbon::parse($v))->max();
+        $age = $okAt ? now()->diffInSeconds($okAt, true) : null;
+        $err = SyncState::get('last_error');
+        $light = ! Journal::enabled() ? 'grey' : (($err && ($age === null || $age > 120)) ? 'red' : ($queued > 0 ? 'amber' : 'green'));
+        $schedAt = SyncState::get('scheduler_at');
+
+        return ['light' => $light, 'queued' => $queued, 'scheduler' => (bool) ($schedAt && now()->diffInSeconds(\Illuminate\Support\Carbon::parse($schedAt), true) < 150), 'since' => $okAt?->toIso8601String()];
     }
 }

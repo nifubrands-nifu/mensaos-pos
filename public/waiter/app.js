@@ -120,7 +120,7 @@
         const o = t.order, mine = o && S.staff && o.waiter === S.staff.name;
         return `<button class="tile ${o ? 'busy' : ''} ${mine ? 'mine' : ''} ${o && o.issues && o.issues.length ? 'issue' : ''}" data-t="${t.id}" data-o="${o ? o.id : ''}" data-l="${esc(t.label)}"><b>${esc(t.label)}</b>` +
           (o ? `<small>${esc(o.waiter || '')} · ${o.item_count} item${o.item_count === 1 ? '' : 's'}</small><small>${money(o.subtotal)} · ${o.minutes_open}m</small>` : `<small>${t.seats || ''} seats · free</small>`) + '</button>';
-      }).join('')}</div>`).join('') || '<p class="mut">No tables are set up.</p>';
+      }).join('')}</div>`).join('') || (r.j.restricted ? '<p class="mut">No tables are assigned to you yet. Ask your manager or supervisor.</p>' : '<p class="mut">No tables are set up.</p>');
     };
     v.onclick = (e) => {
       const t = e.target.closest('[data-t]'); if (!t) return;

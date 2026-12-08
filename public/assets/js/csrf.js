@@ -79,11 +79,35 @@
     return res;
   }
 
-  // Keep the till syncing with the Back Office while any page is open (the server decides if a run is due).
+  // Keep the till syncing with the Back Office while any page is open (the server decides if a run is due). With the background scheduler
+  // running the page asks every 30 seconds; without it every 8 seconds, so changes still arrive within seconds. A small light shows the state.
+  var tickEvery = 30000, tickTimer = null, dot = null;
+  var COLORS = { green: '#2e9e5b', amber: '#e0a21b', red: '#d64545' };
+  var WORDS = { green: 'Connected: everything is sent', amber: 'Connected: sales waiting to be sent', red: 'Back Office not reachable: the till keeps selling and sends everything when it is back' };
+  function light(r) {
+    if (!r || !COLORS[r.light]) { if (dot) dot.style.display = 'none'; return; }
+    if (!dot) {
+      dot = document.createElement('div');
+      dot.setAttribute('aria-live', 'polite');
+      dot.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483000;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 4px rgba(0,0,0,.4);cursor:default;opacity:.9';
+      (document.body || document.documentElement).appendChild(dot);
+    }
+    dot.style.display = 'block';
+    dot.style.background = COLORS[r.light];
+    var n = r.queued > 0 ? ' (' + r.queued + ' waiting)' : '';
+    dot.title = WORDS[r.light] + n + (r.since ? '. Last contact ' + new Date(r.since).toLocaleTimeString() : '');
+  }
   function syncTick() {
     if (document.hidden && !window.__posKeepSyncing) return;
-    rawFetch('/api/sync/tick', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/json' }, deviceToken() ? { 'X-Device-Token': deviceToken() } : {}, readCookie('XSRF-TOKEN') ? { 'X-XSRF-TOKEN': readCookie('XSRF-TOKEN') } : {}) }).catch(function () {});
+    rawFetch('/api/sync/tick', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/json' }, deviceToken() ? { 'X-Device-Token': deviceToken() } : {}, readCookie('XSRF-TOKEN') ? { 'X-XSRF-TOKEN': readCookie('XSRF-TOKEN') } : {}) })
+      .then(function (res) { return res.json(); })
+      .then(function (r) {
+        light(r);
+        var want = r && r.scheduler === false ? 8000 : 30000;
+        if (want !== tickEvery) { tickEvery = want; clearInterval(tickTimer); tickTimer = setInterval(syncTick, tickEvery); }
+      }).catch(function () { light({ light: 'red', queued: 0 }); });
   }
-  setTimeout(syncTick, 8000);
-  setInterval(syncTick, 30000);
+  setTimeout(syncTick, 3000);
+  tickTimer = setInterval(syncTick, tickEvery);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) syncTick(); });
 })();

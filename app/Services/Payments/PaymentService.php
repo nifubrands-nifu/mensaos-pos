@@ -57,7 +57,10 @@ class PaymentService
 
         // Payment types the back office defines that need no plugin (card slip, voucher, bank transfer…).
         foreach (\App\Services\Sync\SyncConfig::manualTenders() as $m) {
-            $out[] = ['plugin_id' => 'manual:'.$m['code'], 'name' => $m['name'], 'label' => $m['name'], 'method' => $m['family'], 'async' => false, 'unavailable' => false, 'fields' => [
+            $rd = $m['redeem'] ?? null;
+            $out[] = ['plugin_id' => 'manual:'.$m['code'], 'name' => $m['name'], 'label' => $m['name'], 'method' => $m['family'], 'async' => false, 'unavailable' => false, 'redeem' => $rd, 'fields' => $rd ? [
+                ['key' => 'reference', 'label' => ['voucher' => 'Voucher / ticket number', 'coupon' => 'Coupon number', 'points' => 'Member number or phone'][$rd], 'type' => 'text', 'required' => true, 'placeholder' => 'Type or scan'],
+            ] : [
                 ['key' => 'reference', 'label' => $m['requires_reference'] ? 'Reference / slip number' : 'Reference (optional)', 'type' => 'text', 'required' => $m['requires_reference'], 'placeholder' => 'Slip, voucher or transfer number'],
             ]];
         }
@@ -87,7 +90,7 @@ class PaymentService
         if ((int) $order->waiter_id !== (int) $staff->id && ! $staff->hasPermission('F_AOT')) {
             throw new ApiException("You can't take a payment on another server's order.", 'FORBIDDEN', 403);
         }
-        $shift = app(\App\Services\Till\TillService::class)->ensure($staff->id);   // payments need an open till shift; ordering does not
+        $shift = app(\App\Services\Till\TillService::class)->settleShift($staff);   // payments need an open till shift (and the cashier of that shift); ordering does not
 
         if (str_starts_with($pluginId, 'manual:')) {
             return $this->startManual($order, $staff, substr($pluginId, 7), $amount, $fields, $key);
@@ -203,11 +206,16 @@ class PaymentService
     {
         $t = collect(\App\Services\Sync\SyncConfig::manualTenders())->firstWhere('code', $code) ?? throw new ApiException('That payment method is not available right now.', 'PLUGIN_UNAVAILABLE', 409);
         $ref = trim((string) ($fields['reference'] ?? ''));
-        if ($t['requires_reference'] && $ref === '') {
+        $redeem = $t['redeem'] ?? null;
+        if (($t['requires_reference'] || $redeem) && $ref === '') {
             throw new ApiException('Reference / slip number is required.', 'FIELD_REQUIRED', 422);
         }
         $ledger = app(LedgerPayments::class);
-        $payment = DB::transaction(function () use ($order, $staff, $t, $code, $amount, $ref, $key, $ledger) {
+        $spent = null;
+        $redeemer = app(RedeemTenders::class);
+        $key = $key ?: ($redeem ? 'auto-'.uniqid('', true) : null);
+        try {
+        $payment = DB::transaction(function () use ($order, $staff, $t, $code, $amount, $ref, $key, $ledger, $redeem, $redeemer, &$spent) {
             $o = Order::lockForUpdate()->find($order->id) ?? throw new ApiException('Order not found.', 'NOT_FOUND', 404);
             $balance = $ledger->payable($o, $staff);
             $cents = ($amount === null || $amount === '') ? $balance : TotalsService::cents($amount);
@@ -217,11 +225,31 @@ class PaymentService
             if ($cents > $balance) {
                 throw new ApiException('That is more than the balance of '.TotalsService::fmt($balance).'.', 'AMOUNT_EXCEEDS_BALANCE', 422);
             }
-            $p = $ledger->record($o, $staff, 'manual', $t['family'], $t['name'], $cents, ['code' => $code], $ref !== '' ? mb_substr($ref, 0, 100) : null, $key);
+            $meta = ['code' => $code];
+            $label = $t['name'];
+            if ($redeem) {
+                // The value comes from where it lives, never from what the cashier types: take what the bill can use, capped by any smaller amount asked for.
+                $spent = $redeemer->quote($redeem, $ref, $cents);
+                $cents = min($cents, (int) $spent['cents']);
+                if ($cents <= 0) {
+                    throw new ApiException('That has no value left to use.', 'NOTHING_TO_REDEEM', 422);
+                }
+                $spent['cents'] = $cents;
+                $redeemer->spend($spent, $ref, 'POS'.$o->id, (string) $key);
+                $meta += $spent['meta'];
+                $label = $t['name'].' '.$ref;
+            }
+            $p = $ledger->record($o, $staff, 'manual', $t['family'], $label, $cents, $meta, $ref !== '' ? mb_substr($ref, 0, 100) : null, $key);
             $this->settle($o->refresh(), $staff);
 
             return $p;
         });
+        } catch (\Throwable $e) {
+            if ($spent) {
+                $redeemer->unspend($spent, (string) $key);
+            }
+            throw $e;
+        }
 
         return ['payment' => $payment->refresh(), 'created' => true];
     }
@@ -344,7 +372,7 @@ class PaymentService
         try {
             $devices = app(\App\Services\Devices\DeviceService::class);
             $devices->forRole('receipt_printer') && app(\App\Services\Devices\PrintService::class)->queueReceipt($order, $staff?->id);
-            Payment::where('order_id', $order->id)->where('status', Payment::SUCCEEDED)->where('method', 'cash')->exists() && $devices->openDrawer($staff?->id, $order->id);
+            Payment::where('order_id', $order->id)->where('status', Payment::SUCCEEDED)->where('method', 'cash')->exists() && $devices->openDrawer($staff?->id, $order->id, 'sale');
             app(\App\Services\Fiscal\FiscalService::class)->enqueue($order);
         } catch (\Throwable $e) {
             report($e);

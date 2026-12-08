@@ -162,6 +162,6 @@ class AuthController extends Controller
 
     private static function staffPayload(Staff $staff): array
     {
-        return ['id' => $staff->id, 'name' => $staff->name, 'role' => $staff->role];
+        return ['id' => $staff->id, 'name' => $staff->name, 'role' => $staff->role, 'home' => $staff->homeHref()];
     }
 }

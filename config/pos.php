@@ -75,6 +75,8 @@ return [
         'ORDER_CLOSE_UNPAID' => 'Close an order that has items without taking payment',
         'ORDER_VOID' => 'Void a whole order (cancel it, with a reason)',
         'ORDER_SPLIT' => 'Split a whole bill evenly into several guest bills',
+        'ORDER_MERGE' => 'Combine two tables or orders into one',
+        'BILL_REPRINT' => 'Reprint a bill or receipt that was already printed',
 
         // Phase 8: payments and plugins.
         'PAYMENT_TAKE' => 'Take a payment on an order',
@@ -90,6 +92,7 @@ return [
         'KITCHEN_DISPATCH' => 'Dispatch ready orders (serve) from the dispatch screen with their own code. Chefs have this automatically',
         'RESERVATION_MANAGE' => 'Create, change, cancel and seat banquets and reservations; use the host stand',
         'FLOOR_LAYOUT' => 'Rearrange the floor plan and manage layout setups',
+        'TABLE_ASSIGN' => 'Give waiters their tables or sections, and see every table',
         'GUEST_MANAGE' => 'Edit the guest list and the list of companies',
         'BARCODE_MANAGE' => 'Set item barcodes and print barcode labels',
         'DELIVERY_MANAGE' => 'Create and dispatch delivery (Delco) orders',
@@ -166,7 +169,7 @@ return [
     // Service modules (Phase 9b).
     // Sign-in screen notices. The licence line comes from POS_LICENSE_EXPIRES (YYYY-MM-DD); leave it empty to show none.
     'notices' => ['max_on_login' => 6, 'max_bookings' => 5],
-    'license' => ['expires' => env('POS_LICENSE_EXPIRES'), 'warn_days' => 30, 'warn_days_synced' => 7],   // warn_days_synced: for the licence the Back Office reports (it renews monthly)
+    'license' => ['expires' => env('POS_LICENSE_EXPIRES'), 'warn_days' => 30, 'warn_days_synced' => 7, 'stale_days' => 30],   // warn_days_synced: for the licence the Back Office reports (it renews monthly)
 
     'host' => ['arrival_window_minutes' => 20, 'late_after_minutes' => 15, 'reserved_ahead_minutes' => 60, 'wait_minutes_per_party' => 10, 'seat_pending_requests' => false],
     'reservations' => [
@@ -276,9 +279,9 @@ return [
         'manager' => [
             'F_CHO', 'F_COW', 'F_CMP', 'F_AOT', 'F_OMO', 'F_CGC', 'F_DP', 'F_CLOR', 'F_DCO', 'F_STRN', 'F_REP', 'F_CCB', 'F_IDGC', 'F_IDCN', 'F_ID', 'F_IPS',
             'REPORTS_VIEW', 'AUDIT_VIEW', 'CASH_MOVEMENT', 'CASH_NO_SALE', 'CASH_CLOSE_TILL', 'CASH_CHANGE_CASHIER', 'REFUND',
-            'ORDER_QUICK', 'ORDER_CLOSE_UNPAID', 'ORDER_VOID', 'ORDER_SPLIT', 'PAYMENT_TAKE', 'PAYMENT_CANCEL', 'PLUGIN_MANAGE', 'DEVICE_MANAGE', 'TEMPLATE_MANAGE', 'KITCHEN_VIEW', 'KITCHEN_COOK',
+            'ORDER_QUICK', 'ORDER_CLOSE_UNPAID', 'ORDER_VOID', 'ORDER_SPLIT', 'ORDER_MERGE', 'BILL_REPRINT', 'PAYMENT_TAKE', 'PAYMENT_CANCEL', 'PLUGIN_MANAGE', 'DEVICE_MANAGE', 'TEMPLATE_MANAGE', 'KITCHEN_VIEW', 'KITCHEN_COOK',
             'KDS_MANAGE', 'KDS_INVENTORY', 'KDS_REPORTS',
-            'RESERVATION_MANAGE', 'FLOOR_LAYOUT', 'GUEST_MANAGE', 'BARCODE_MANAGE', 'DELIVERY_MANAGE', 'NOTICE_MANAGE',
+            'RESERVATION_MANAGE', 'FLOOR_LAYOUT', 'TABLE_ASSIGN', 'GUEST_MANAGE', 'BARCODE_MANAGE', 'DELIVERY_MANAGE', 'NOTICE_MANAGE',
             'CREDIT_APPROVE', 'CREDIT_CHARGE', 'CASH_OPEN_TILL', 'SHIFT_CARRY_ORDERS', 'HOUSE_ACCOUNT_CHARGE', 'HOUSE_ACCOUNT_MANAGE',
             'ATTENDANCE_VIEW', 'ATTENDANCE_EDIT', 'ATTENDANCE_FORCE', 'ATTENDANCE_REPORT', 'SHELF_COOK', 'SHELF_WRITEOFF', 'SHELF_REPORT', 'CLOSED_ORDER_CUSTOMER_VIEW',
             'DELIVERY_ORDER_CREATE', 'DELIVERY_ORDER_EDIT', 'DELIVERY_ORDER_CANCEL', 'DELIVERY_ORDER_MANAGE', 'DELIVERY_PACK', 'DELIVERY_DRIVER', 'DELIVERY_DRIVER_ASSIGN', 'DELIVERY_DRIVER_SELF_ASSIGN',
@@ -314,6 +317,8 @@ return [
         'guests.guest_list' => ['label' => 'Guest list', 'href' => 'guests'],
         'guests.companies' => ['label' => 'List of companies', 'href' => 'guests?tab=companies'],
         // Service
+        'service.event_tickets' => ['label' => 'Event tickets', 'href' => 'event-tickets', 'permission' => 'PAYMENT_TAKE'],
+        'service.table_assign' => ['label' => 'Assign tables to waiters', 'href' => 'table-assignments', 'permission' => 'TABLE_ASSIGN'],
         'service.floor_layout' => ['label' => 'Floor layout', 'href' => 'floor-layout', 'permission' => 'FLOOR_LAYOUT'],
         'service.quick_receipt' => ['label' => 'Quick service', 'permission' => 'ORDER_QUICK'],
         'service.reports' => ['label' => 'Reports', 'href' => 'reports', 'permission' => 'REPORTS_VIEW'],
@@ -343,13 +348,8 @@ return [
         'nav.plugins' => ['label' => 'Plugins', 'href' => 'plugins', 'permission' => 'PLUGIN_MANAGE'],
         'nav.templates' => ['label' => 'Print templates', 'href' => 'templates', 'permission' => 'TEMPLATE_MANAGE'],
         'nav.tools' => ['label' => 'Tools', 'href' => 'tools', 'permission' => 'DEVICE_MANAGE'],
-        'nav.exit_windows' => [
-            'label' => 'Exit to Windows', 'roles' => ['manager'], 'status' => 'disabled',
-            'reason' => 'Not available in the browser version.',
-        ],
         // Session controls (end the session, never touch open orders)
         'session.lock' => ['label' => 'Lock screen', 'kind' => 'session'],
-        'session.power' => ['label' => 'Sign out', 'kind' => 'session'],
     ],
 
     /*

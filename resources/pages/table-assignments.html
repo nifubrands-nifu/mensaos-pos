@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MensaOS POS — Assign tables to waiters</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/theme.js"></script>
+<style>
+  body{background:var(--navy-800);margin:0;font-family:Inter,sans-serif;}
+  .top{display:flex;align-items:center;gap:12px;background:var(--navy-950);color:#fff;padding:10px 16px;}
+  .top h1{font-size:20px;margin:0;flex:1;} .top a{color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border-radius:8px;padding:8px 14px;font-weight:600;font-size:13px;}
+  .wrap{max-width:1000px;margin:0 auto;padding:12px;display:grid;gap:10px;}
+  .card{background:var(--surface,#fff);border-radius:12px;padding:12px 14px;} .card h2{margin:0 0 4px;font-size:16px;}
+  .muted{color:var(--ink-600);font-size:13px;} .off{background:#8a4b10;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;}
+  .grp{margin:8px 0;} .grp b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-600);margin-bottom:4px;}
+  label.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin:0 6px 6px 0;font-size:13px;cursor:pointer;min-height:36px;}
+  label.chip.on{background:var(--navy-900);color:#fff;} label.chip input{margin:0;}
+  .b{border:0;border-radius:8px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;background:var(--gold-500);color:var(--navy-950);min-height:38px;}
+</style>
+</head>
+<body>
+<div class="top"><a href="/menu">‹ Menu</a><h1>Assign tables to waiters</h1></div>
+<div class="wrap" id="root"><div class="card muted">Loading…</div></div>
+<script src="/assets/js/csrf.js"></script>
+<script src="/assets/js/core/toast.js"></script>
+<script src="/assets/js/core/pos-modal.js"></script>
+<script>
+(function () {
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = m => (window.Toast ? window.Toast.show(m) : alert(m));
+  const key = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'k-' + Date.now() + Math.random().toString(16).slice(2);
+  let S = null;
+  async function api(method, url, body) {
+    const r = await fetch(url, { method, headers: Object.assign({ Accept: 'application/json', 'Idempotency-Key': key() }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 401) { location.href = '/'; throw 0; }
+    return r.json().catch(() => ({ ok: false, error: 'Unexpected reply.' }));
+  }
+  function render() {
+    const off = S.enabled ? '' : '<div class="off">This is switched <b>off</b> at the Back Office (Service rules &gt; Assign tables to waiters). You can prepare assignments now; waiters keep seeing every table until it is switched on.</div>';
+    const w = S.waiters.map(x => `<div class="card" data-id="${x.id}"><h2>${esc(x.name)}</h2>
+      <div class="grp"><b>Whole sections</b>${S.sections.map(s => `<label class="chip ${x.section_ids.includes(s.id) ? 'on' : ''}"><input type="checkbox" data-k="s" value="${s.id}" ${x.section_ids.includes(s.id) ? 'checked' : ''}>${esc(s.name)}</label>`).join('')}</div>
+      <div class="grp"><b>Single tables</b>${S.sections.map(s => s.tables.map(t => `<label class="chip ${x.table_ids.includes(t.id) ? 'on' : ''}"><input type="checkbox" data-k="t" value="${t.id}" ${x.table_ids.includes(t.id) ? 'checked' : ''}>${esc(t.label)}</label>`).join('')).join('')}</div>
+      <button class="b" data-save="${x.id}">Save for ${esc(x.name)}</button></div>`).join('');
+    document.getElementById('root').innerHTML = off + (w || '<div class="card muted">No waiters to assign yet.</div>') + '<div class="card muted">Managers and anyone allowed to assign tables always see every table. A waiter with nothing assigned sees an empty floor.</div>';
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-save]'); if (!b) return;
+    const c = b.closest('.card');
+    const pick = k => [...c.querySelectorAll(`input[data-k=${k}]:checked`)].map(i => +i.value);
+    const d = await api('PUT', '/api/table-assignments/' + b.dataset.save, { section_ids: pick('s'), table_ids: pick('t') });
+    if (d.ok) { S = d; render(); toast('Saved.'); } else toast(d.error || 'Could not save.');
+  });
+  document.addEventListener('change', e => { const l = e.target.closest('label.chip'); if (l) l.classList.toggle('on', e.target.checked); });
+  api('GET', '/api/table-assignments').then(d => { if (!d.ok) { document.getElementById('root').innerHTML = '<div class="card">' + esc(d.error || 'Not allowed.') + '</div>'; return; } S = d; render(); });
+})();
+</script>
+</body>
+</html>

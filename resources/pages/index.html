@@ -93,20 +93,6 @@
     color:rgba(219,242,252,0.72);
   }
 
-  .power-btn{
-    position:absolute;
-    left:24px; bottom:24px;
-    z-index:2;
-    width:40px; height:40px;
-    border-radius:50%;
-    border:1px solid var(--line-dark);
-    background:rgba(7,45,89,0.55);
-    color:var(--cream-050);
-    display:flex; align-items:center; justify-content:center;
-    cursor:pointer;
-  }
-  .power-btn:hover{background:rgba(7,45,89,0.85);}
-
   /* ---------- RIGHT: sign-in panel ---------- */
   .login-panel{
     flex:1 1 42%;
@@ -271,9 +257,6 @@
     <!-- Filled from api/notices/login: announcements, today's bookings, late arrivals, licence. Nothing is hard coded here. -->
     <div class="schedule-stack" id="noticeStack" role="status" aria-live="polite"></div>
     <div class="login-hero__caption">Image area — replace with your venue photo</div>
-    <button class="power-btn" title="Power" aria-label="Power options">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v9"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
-    </button>
   </section>
 
   <!-- RIGHT: sign-in panel -->

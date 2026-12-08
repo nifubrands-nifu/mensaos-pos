@@ -83,4 +83,24 @@ class OutOfStockTest extends PosApiTestCase
         $this->putJson("/api/out-of-stock/$id", ['balance' => null])->assertStatus(401);
         $this->deleteJson('/api/out-of-stock')->assertStatus(401);
     }
+
+    public function test_a_counted_item_sells_until_its_count_is_used_up(): void
+    {
+        $id = $this->itemId('lemon-cake');
+        $this->signIn('James')->putJson("/api/out-of-stock/$id", ['balance' => 2])->assertOk();
+        // "2 left" is not "out of stock": the till shows it with its count
+        $m = collect($this->getJson('/api/catalog/menu')->json('quick_menus.0.items'))->firstWhere('sku', 'lemon-cake');
+        $this->assertFalse($m['out_of_stock']);
+        $this->assertEquals(2, $m['balance']);
+        $o = $this->signIn('Kerry')->postJson('/api/tabs/create', ['tab_name' => 'T'.random_int(1000, 9999), 'guest_count' => 1])->assertOk()->json('order_id');
+        $add = fn () => $this->signIn('Kerry')->postJson("/api/orders/$o/items", ['item_id' => $id, 'revision' => \App\Models\Order::findOrFail($o)->revision]);
+        $add()->assertOk();
+        $add()->assertOk();
+        // two are on the order, unsent: the third is refused even though the balance has not run down yet
+        $add()->assertStatus(422)->assertJsonPath('code', 'ITEM_OUT_OF_STOCK');
+        // sending uses them up: the balance reaches 0 and the item is out
+        $this->signIn('Kerry')->postJson("/api/orders/$o/fire", ['revision' => \App\Models\Order::findOrFail($o)->revision])->assertOk();
+        $this->assertEquals(0, (float) OutOfStock::where('item_id', $id)->first()->balance);
+        $add()->assertStatus(422)->assertJsonPath('code', 'ITEM_OUT_OF_STOCK');
+    }
 }

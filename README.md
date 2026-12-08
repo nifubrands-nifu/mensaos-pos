@@ -58,7 +58,7 @@ clocking out ends the employee's POS session straight away.
   (with a reason, shown as a tooltip and toast) or `hidden` for the signed-in employee. The browser
   only renders this; endpoints still enforce permissions themselves. A test keeps the registry and
   `menu` in sync.
-- Lock and the power button both sign out (open orders are untouched). Exit to Windows is disabled.
+- Lock signs out (open orders are untouched). There is no power or "Exit to Windows" button on the till screens.
 - Every `/api` error is JSON `{ok:false, error, code, request_id}`, with an `X-Request-Id` header.
   Stack traces never reach the client.
 - `permission_denied` is audited with request id and IP. Managers can read the trail at

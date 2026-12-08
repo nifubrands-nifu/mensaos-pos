@@ -46,6 +46,17 @@ class RefundService
             throw new ApiException('A reason is required.', 'REASON_REQUIRED', 422);
         }
 
+        // A voucher or coupon is not money: refunding its payment cancels the value. Nothing is paid back, the voucher cannot be spent again
+        // (the Back Office voids it) and the coupon number stays used.
+        $stored = (string) (((array) $payment->meta)['redeem'] ?? '');
+        if (in_array($stored, ['voucher', 'coupon'], true)) {
+            $manual = true;
+            $reason = trim($reason) !== '' ? $reason : 'Value cancelled';
+            if ($stored === 'voucher') {
+                app(\App\Services\Sync\BoTickets::class)->voidVoucher((string) ($payment->meta['code'] ?? $payment->reference), 'POS refund of payment '.$payment->id);   // refuses the refund if the Back Office cannot be reached
+            }
+        }
+
         $row = Plugin::find($payment->plugin_id);
         $provider = $row ? $this->plugins->guardRow($row, fn (PaymentProvider $p) => $p instanceof SupportsRefunds, fn () => false) : false;
         if (! $provider && ! $manual) {
@@ -53,7 +64,7 @@ class RefundService
         }
         $auto = $provider && ! $manual;
 
-        $refund = DB::transaction(function () use ($staff, $payment, $amount, $reason, $manual, $by, $key, $auto) {
+        $refund = DB::transaction(function () use ($staff, $payment, $amount, $reason, $manual, $by, $key, $auto, $stored) {
             $p = Payment::lockForUpdate()->findOrFail($payment->id);
             $order = Order::findOrFail($p->order_id);
             if ($p->status !== Payment::SUCCEEDED) {
@@ -74,7 +85,7 @@ class RefundService
             return Refund::create([
                 'payment_id' => $p->id, 'order_id' => $p->order_id, 'plugin_id' => $p->plugin_id, 'method' => $p->method, 'amount' => $cents / 100,
                 'reason' => mb_substr($reason, 0, 250), 'status' => $auto ? 'pending' : 'succeeded', 'manual' => ! $auto,
-                'message' => $auto ? 'Sending…' : 'Recorded as refunded outside the POS.', 'staff_id' => $staff->id, 'authorized_by_id' => $by?->id,
+                'message' => $auto ? 'Sending…' : (in_array($stored, ['voucher', 'coupon'], true) ? 'The '.$stored.' value is cancelled. Nothing is paid back.' : 'Recorded as refunded outside the POS.'), 'staff_id' => $staff->id, 'authorized_by_id' => $by?->id,
                 'shift_id' => $this->till->ensure($staff->id)->id, 'idempotency_key' => $key,
             ]);
         });
@@ -92,6 +103,13 @@ class RefundService
             'manual' => $refund->manual, 'reason' => $refund->reason,
         ], $by?->id, $staff->id, ['entity_type' => 'refund', 'entity_id' => $refund->id]);
 
+        if ($refund->status === 'succeeded' && $refund->method === 'cash') {
+            try {
+                app(\App\Services\Devices\DeviceService::class)->openDrawer($staff->id, $refund->order_id, 'refund');   // paying cash back needs the drawer
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
         if ($refund->status === 'succeeded') {
             // Tax authority first (a credit note for every refund), then the paper. Neither may undo a refund that already happened.
             try {

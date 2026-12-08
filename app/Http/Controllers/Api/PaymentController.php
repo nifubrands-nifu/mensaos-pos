@@ -115,4 +115,18 @@ class PaymentController extends Controller
             throw new ApiException("That is another server's order.", 'FORBIDDEN', 403);
         }
     }
+
+    /** What a voucher, coupon or points number is worth against this bill. Spends nothing. */
+    public function redeemCheck(Request $r): JsonResponse
+    {
+        $in = $r->validate(['plugin_id' => ['required', 'string', 'max:80'], 'ref' => ['required', 'string', 'max:80'], 'balance' => ['required', 'numeric', 'min:0']]);
+        $code = str_starts_with($in['plugin_id'], 'manual:') ? substr($in['plugin_id'], 7) : '';
+        $t = collect(\App\Services\Sync\SyncConfig::manualTenders())->firstWhere('code', $code);
+        if (! $t || empty($t['redeem'])) {
+            return response()->json(['ok' => false, 'error' => 'That payment type has nothing to check.', 'code' => 'BAD_REQUEST'], 422);
+        }
+        $note = app(\App\Services\Payments\RedeemTenders::class)->check($t['redeem'], $in['ref'], \App\Services\Orders\TotalsService::cents($in['balance']));
+
+        return response()->json(['ok' => true, 'note' => $note]);
+    }
 }

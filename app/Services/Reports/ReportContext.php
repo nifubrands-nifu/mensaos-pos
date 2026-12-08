@@ -159,9 +159,9 @@ class ReportContext
             $this->payments = Payment::where('status', Payment::SUCCEEDED)->where('shift_id', $sid)->get();
             $this->refunds = Refund::where('status', 'succeeded')->where('shift_id', $sid)->get();
             $orderIds = $this->payments->pluck('order_id')->unique();
-            $unpaid = Order::where('status', 'closed')->where('closed_by_staff_id', $this->shift->cashier_id)->whereBetween('closed_at', [$utc($this->start), $utc($this->end)])->pluck('id');
+            $unpaid = Order::where('status', 'closed')->whereIn('closed_by_staff_id', array_filter([$this->shift->cashier_id, $this->shift->cashier_staff_id]))->whereBetween('closed_at', [$utc($this->start), $utc($this->end)])->pluck('id');
             $orders = Order::whereIn('id', $orderIds->merge($unpaid)->unique())->where('status', 'closed')->whereNull('merged_into_order_id');
-            $voided = Order::where('status', 'voided')->where('voided_by_staff_id', $this->shift->cashier_id)->whereBetween('closed_at', [$utc($this->start), $utc($this->end)]);
+            $voided = Order::where('status', 'voided')->whereIn('voided_by_staff_id', array_filter([$this->shift->cashier_id, $this->shift->cashier_staff_id]))->whereBetween('closed_at', [$utc($this->start), $utc($this->end)]);
         } else {
             $a = $utc($this->start);
             $b = $utc($this->end);

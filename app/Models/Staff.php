@@ -26,6 +26,7 @@ class Staff extends Authenticatable
         return [
             'is_active' => 'boolean',
             'attendance_exempt' => 'boolean',
+            'menu_scope' => 'array',
             'last_login_at' => 'datetime',
             'synced_at' => 'datetime',
             'created_at' => 'datetime',
@@ -71,6 +72,20 @@ class Staff extends Authenticatable
     public function permissionCodes(): array
     {
         return $this->permissions()->pluck('permissions.code')->all();
+    }
+
+    /** Screens a person may be sent to after signing in (key => page). */
+    public const HOMES = ['orders' => 'orders', 'host' => 'host', 'menu' => 'menu', 'till' => 'till'];
+
+    /** The page this person lands on after signing in. Anything unknown, or a screen they have no right to use, falls back to the advanced menu. */
+    public function homeHref(): string
+    {
+        $home = $this->home_screen ?: 'menu';
+        if ($home === 'host' && ! $this->hasPermission('RESERVATION_MANAGE')) {
+            return 'menu';
+        }
+
+        return self::HOMES[$home] ?? 'menu';
     }
 
     public function isManager(): bool

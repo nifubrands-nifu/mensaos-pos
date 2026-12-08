@@ -19,6 +19,15 @@
   const nameEl = document.getElementById('staffName');
   const avatarEl = document.getElementById('staffAvatar');
 
+  // Who opened the shift, and who the cashier is (whoever settled its first order).
+  fetch('api/till').then(r => r.ok ? r.json() : null).then(d => {
+    const b = d && d.banner;
+    const o = document.getElementById('shiftOpenedBy'), c = document.getElementById('shiftCashier');
+    if (!o || !c) return;
+    o.textContent = 'Shift opened by: ' + (b && b.opened_by ? b.opened_by : 'no open shift');
+    c.textContent = 'Cashier: ' + (b ? (b.cashier || 'none yet') : '—');
+  }).catch(() => {});
+
   fetch('api/auth/me')
     .then(res => {
       const contentType = res.headers.get('content-type') || '';
@@ -84,13 +93,18 @@
         b.textContent = a.badge.text;
       } else if (b) b.remove();
     });
+    // A section with no visible button (a limited designation) disappears altogether, so a waiter sees the personal page section and nothing else.
+    document.querySelectorAll('.tile').forEach(t => {
+      const items = t.querySelectorAll('li, .cash-grid > div');
+      if (items.length) t.hidden = [...items].every(i => i.hidden);
+    });
   }
 
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const id = btn.dataset.action;
-    if (id === 'session.lock' || id === 'session.power') { signOut(); return; }
+    if (id === 'session.lock') { signOut(); return; }
     if (btn.getAttribute('aria-disabled') === 'true') {
       toast(btn.dataset.reason || 'Not available.');
       return;

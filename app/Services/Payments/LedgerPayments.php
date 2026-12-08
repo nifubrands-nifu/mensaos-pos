@@ -25,7 +25,7 @@ final class LedgerPayments
     /** The most that can still be settled on this order, in cents. Throws when the order cannot take a payment now. */
     public function payable(Order $o, Staff $staff): int
     {
-        app(\App\Services\Till\TillService::class)->ensure($staff->id);   // no payment of any kind without an open shift
+        app(\App\Services\Till\TillService::class)->settleShift($staff);   // no payment of any kind without an open shift, and only by the cashier
         if ((int) $o->waiter_id !== (int) $staff->id && ! $staff->hasPermission('F_AOT')) {
             throw new ApiException("You can't take a payment on another server's order.", 'FORBIDDEN', 403);
         }
@@ -53,7 +53,7 @@ final class LedgerPayments
             'order_id' => $o->id, 'plugin_id' => $pluginId, 'method' => $method, 'tender_label' => mb_substr($label, 0, 80),
             'amount' => $cents / 100, 'currency' => (string) config('pos.currency', 'KES'), 'status' => Payment::SUCCEEDED,
             'merchant_ref' => 'POS'.$o->id.'-'.strtoupper(Str::random(8)), 'staff_id' => $staff->id, 'message' => mb_substr($label, 0, 250),
-            'meta' => $meta ?: null, 'reference' => $reference, 'idempotency_key' => $key, 'completed_at' => now(), 'shift_id' => app(\App\Services\Till\TillService::class)->ensure($staff->id)->id,
+            'meta' => $meta ?: null, 'reference' => $reference, 'idempotency_key' => $key, 'completed_at' => now(), 'shift_id' => app(\App\Services\Till\TillService::class)->settleShift($staff)->id,
         ]);
         PaymentEvent::create(['payment_id' => $p->id, 'type' => $pluginId, 'status_after' => Payment::SUCCEEDED, 'detail' => ['amount' => TotalsService::fmt($cents)] + $meta]);
         AuditLogger::log(AuditEvents::PAYMENT_SUCCEEDED, $o->id, ['payment_id' => $p->id, 'plugin' => $pluginId, 'amount' => TotalsService::fmt($cents), 'source' => $pluginId], null, $staff->id,

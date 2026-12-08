@@ -63,6 +63,28 @@ class HostStandTest extends PosApiTestCase
         $this->assertSame('occupied', collect($res->json('sections'))->flatMap(fn ($s) => $s['tables'])->firstWhere('id', $t->id)['state']);
     }
 
+    public function test_a_seated_party_can_move_to_another_free_table_and_the_booking_follows(): void
+    {
+        $r = $this->booking();
+        $two = $this->table(1);
+        $seven = $this->table(6);
+        $this->h_call('POST', "/api/host/reservations/{$r->id}/seat", ['table_ids' => [$two->id]])->assertOk();
+        $r->refresh();
+        $b = $this->h_call('GET', '/api/host/board')->assertOk();
+        $this->assertTrue((bool) collect($b->json('seated'))->firstWhere('id', $r->id)['can_move']);
+
+        $res = $this->h_call('POST', "/api/host/orders/{$r->order_id}/move", ['table_ids' => [$seven->id]])->assertOk();
+        $this->assertSame([$seven->id], $r->refresh()->table_ids);
+        $this->assertSame($seven->id, Order::findOrFail($r->order_id)->table_id);
+        $state = collect($res->json('sections'))->flatMap(fn ($x) => $x['tables'])->keyBy('id');
+        $this->assertSame('free', $state[$two->id]['state']);
+        $this->assertSame('occupied', $state[$seven->id]['state']);
+
+        $other = $this->booking(['customer_name' => 'Other']);
+        $this->h_call('POST', "/api/host/reservations/{$other->id}/seat", ['table_ids' => [$two->id]])->assertOk();
+        $this->h_call('POST', "/api/host/orders/{$r->order_id}/move", ['table_ids' => [$two->id]])->assertStatus(409);   // table 2 is taken again
+    }
+
     public function test_a_table_with_an_open_order_cannot_be_given_to_another_party(): void
     {
         $a = $this->booking(['customer_name' => 'A']);

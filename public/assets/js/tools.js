@@ -141,10 +141,14 @@
       { name: 'port', label: 'Port (printers use 9100)', type: 'number', value: d ? d.port : 9100 },
       { name: 'serial', label: 'Serial number (readers are recognised by it)', value: d && d.serial },
       { name: 'paper_chars', label: 'Printer width in characters (42 for 80 mm, 32 for 58 mm)', type: 'number', value: d && d.settings.paper_chars || 42 },
+      { name: 'drawer_pin', label: 'Cash drawer: connector (only if this device opens the drawer)', type: 'select', options: [['0', 'Pin 2 (most drawers)'], ['1', 'Pin 5']], value: String(d && d.settings.drawer_pin || 0) },
+      { name: 'drawer_command', label: 'Cash drawer: command (try the next one if the drawer stays shut)', type: 'select', options: [['escp', 'Standard (ESC p)'], ['dle', 'Real-time (DLE DC4)'], ['escp_both', 'Both connectors']], value: d && d.settings.drawer_command || 'escp' },
+      { name: 'drawer_pulse', label: 'Cash drawer: pulse length in milliseconds (120 is usual)', type: 'number', value: d && d.settings.drawer_pulse || 120 },
+      { name: 'drawer_open_on', label: 'Cash drawer: open for', type: 'select', options: [['sale,refund,movement,no_sale', 'Cash sales, cash refunds, cash in/out and no-sale (recommended)'], ['sale', 'Cash sales only'], ['sale,refund', 'Cash sales and cash refunds'], ['no_sale', 'Only when someone presses Open drawer / no-sale']], value: (d && Array.isArray(d.settings.drawer_open_on)) ? d.settings.drawer_open_on.join(',') : 'sale,refund,movement,no_sale' },
       { name: 'profile', label: 'Printer profile (use "simple" if letters print as garbage)', type: 'select', options: [['default', 'Epson-compatible (default)'], ['simple', 'Simple (plain text only)'], ['SP2000', 'Star SP2000']], value: d && d.settings.profile || 'default' },
     ], 'Save');
     if (!v) return;
-    const body = { name: v.name, type: v.type, host: v.host, port: v.port ? Number(v.port) : null, serial: v.serial || null, settings: { paper_chars: Number(v.paper_chars) || 42, profile: v.profile || 'default' } };
+    const body = { name: v.name, type: v.type, host: v.host, port: v.port ? Number(v.port) : null, serial: v.serial || null, settings: { paper_chars: Number(v.paper_chars) || 42, drawer_pin: Number(v.drawer_pin) || 0, drawer_command: v.drawer_command || 'escp', drawer_pulse: Number(v.drawer_pulse) || 120, drawer_open_on: String(v.drawer_open_on || '').split(',').filter(Boolean), profile: v.profile || 'default' } };
     const r = d ? await api('PUT', 'api/tools/devices/' + d.id, body) : await api('POST', 'api/tools/devices', body);
     toast(r.ok ? 'Saved.' : (r.error || 'Not saved.'));
     load();

@@ -76,4 +76,13 @@ class HostController extends Controller
 
         return response()->json($this->host->board());
     }
+
+    /** A seated party moves to another table (they changed their mind). */
+    public function move(Request $r, \App\Models\Order $order): JsonResponse
+    {
+        $in = $r->validate(['table_ids' => ['required', 'array', 'min:1', 'max:12'], 'table_ids.*' => ['integer']]);
+        $this->host->moveSeated($r->user(), $order, $in['table_ids']);
+
+        return response()->json($this->host->board());
+    }
 }

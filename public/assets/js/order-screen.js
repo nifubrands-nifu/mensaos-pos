@@ -44,6 +44,20 @@
   }
 
   // Portions left of a dish cooked ahead (storage control), when the Back Office shows them to cashiers.
+  // A counted item ("2 left"): the balance minus what is already on this order and not yet sent (the balance only runs down when a line is sent).
+  function oosLeft(it) {
+    if (it.balance == null) return null;
+    let used = 0;
+    if (ORDER && ORDER.items) ORDER.items.forEach(l => { if (l.item_id === it.id && !l.sent_at && !l.is_modifier && !l.is_comment) used += Number(l.qty) || 0; });
+    return Math.max(0, Number(it.balance) - used);
+  }
+  function isOut(it) { if (it.outOfStock) return true; const l = oosLeft(it); return l !== null && l <= 0; }
+  function leftTag(it) {
+    if (it.outOfStock) return '';
+    const l = oosLeft(it);
+    if (l === null) return '';
+    return `<span class="oos-left${l <= 0 ? ' oos-left--none' : ''}">${l <= 0 ? 'None left' : (Math.round(l * 100) / 100) + ' left'}</span>`;
+  }
   function shelfTag(it) {
     if (it.shelf == null) return '';
     return `<span class="category-btn__price" style="${it.shelf <= 0 ? 'color:#FD6E88;' : ''}font-size:.72em">${it.shelf <= 0 ? 'none left' : (Math.round(it.shelf * 100) / 100) + ' left'}</span>`;
@@ -53,6 +67,7 @@
     if (ITEM_BY_ID.has(it.id)) {
       const known = ITEM_BY_ID.get(it.id);
       known.outOfStock = !!it.out_of_stock;
+      known.balance = it.balance == null ? null : Number(it.balance);
       known.shelf = it.shelf_portions == null ? null : Number(it.shelf_portions);
       return known;
     }
@@ -60,7 +75,7 @@
     const out = {
       id: it.id, name: it.name, price: Number(it.price), icon: it.icon, course: it.course || 'Main',
       color: it.color || null, light: !!it.light, image: it.image || null,
-      allergen: !!it.allergen, outOfStock: !!it.out_of_stock, priceListId: it.price_list_id, shelf: it.shelf_portions == null ? null : Number(it.shelf_portions),
+      allergen: !!it.allergen, outOfStock: !!it.out_of_stock, balance: it.balance == null ? null : Number(it.balance), priceListId: it.price_list_id, shelf: it.shelf_portions == null ? null : Number(it.shelf_portions),
     };
     if (it.allergens && it.allergens.length) out.allergens = it.allergens;
     if (it.weight) out.weight = it.weight;
@@ -157,14 +172,15 @@
       const isGroup = !!node.children;
       const priceTag = (!isGroup && !node.shortcut)
         ? `<span class="category-btn__price">${cur()} ${node.price.toFixed(2)}</span>${shelfTag(node)}` : '';
-      const oos = (!isGroup && node.outOfStock) ? ' is-oos' : '';
+      const oos = (!isGroup && isOut(node)) ? ' is-oos' : '';
       const pic = node.shortcut ? null : (isGroup ? (PIC.test(node.image || '') ? node.image : null) : picUrl(node.image));
       const style = paintVars(node.color, node.light, 'btn');
       const cls = `category-btn ${isGroup ? 'category-btn--group' : 'category-btn--item'}${oos}${pic ? ' category-btn--pic' : ''}`;
       const inner = pic
         ? `<span class="cb-pic" style="background-image:url('${pic}')"></span><span class="cb-text"><span class="cb-name">${esc(node.name)}</span>${priceTag}</span>`
         : `${esc(node.name)}${priceTag}`;
-      return `<button class="${cls}" data-idx="${i}" title="${esc(node.name)}"${style ? ` style="${style}"` : ''}>${inner}</button>`;
+      const left = isGroup ? '' : leftTag(node);
+      return `<button class="${cls}" data-idx="${i}" title="${esc(node.name)}"${style ? ` style="${style}"` : ''}>${left}${inner}</button>`;
     }).join('');
 
     menuBreadcrumb.textContent = menuPath.length ? menuPath.map(n => n.name).join(' / ') : 'All categories';
@@ -304,6 +320,7 @@
     renderBillBanner();
     renderActionTabs();
     renderTicket();
+    if (ITEM_BY_ID.size) { try { renderQuickTabs(); renderCategory(activeQuick); renderFullMenu(); } catch (e) { /* menu not drawn yet */ } }   // the "N left" tags follow the order
   }
 
   async function loadOrder() {
@@ -496,7 +513,7 @@
       const inner = pic
         ? `<span class="cb-pic" style="background-image:url('${pic}')"></span><span class="cb-text"><span class="cb-name">${esc(item.name)}</span>${priceTag}</span>`
         : `${esc(item.name)}${priceTag}`;
-      return `<button class="category-btn category-btn--item${item.outOfStock ? ' is-oos' : ''}${pic ? ' category-btn--pic' : ''}" data-name="${esc(item.name)}" title="${esc(item.name)}${item.outOfStock ? ' (out of stock)' : ''}"${style ? ` style="${style}"` : ''}>${inner}</button>`;
+      return `<button class="category-btn category-btn--item${isOut(item) ? ' is-oos' : ''}${pic ? ' category-btn--pic' : ''}" data-name="${esc(item.name)}" title="${esc(item.name)}${isOut(item) ? ' (out of stock)' : ''}"${style ? ` style="${style}"` : ''}>${leftTag(item)}${inner}</button>`;
     }).join('');
     if (!items.length) grid.innerHTML = '<p style="grid-column:1/-1;padding:18px;color:#DBF2FC;opacity:.8">No items in this quick menu. Add them in the back office.</p>';
     attachTileHandlers();
@@ -537,7 +554,7 @@
   function addFromMenu(menuItem) {
     if (!menuItem) return;
     if (!guardEdit()) return;
-    if (menuItem.outOfStock) {
+    if (isOut(menuItem)) {
       notify(`${menuItem.name} is out of stock.`);
       return;
     }
@@ -2130,8 +2147,8 @@
     try {
       const data = await getJson('api/out-of-stock');
       if (!data || !ITEM_BY_ID.size) return;
-      const out = new Set(data.entries.map(e => e.item_id));
-      ITEM_BY_ID.forEach(it => { it.outOfStock = out.has(it.id); });
+      const rows = new Map(data.entries.map(e => [e.item_id, e]));
+      ITEM_BY_ID.forEach(it => { const e = rows.get(it.id); it.balance = e && e.balance != null ? Number(e.balance) : null; it.outOfStock = !!e && (e.balance == null || Number(e.balance) <= 0); });
       renderQuickTabs();
       renderCategory(activeQuick);
       renderFullMenu();

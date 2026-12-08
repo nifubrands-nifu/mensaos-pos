@@ -52,9 +52,12 @@ final class ConfigApplier
                 $row = ['kind' => $kind, 'name' => $name, 'notes' => $d['notes'] ?? null, 'debt_limit' => isset($d['debt_limit']) ? (float) $d['debt_limit'] : null, 'is_active' => (bool) ($r['is_active'] ?? true)];
                 $acct = HouseAccount::where('external_code', $r['code'])->first();
                 if ($kind === 'staff') {
-                    $emp = Staff::whereRaw('lower(name) = ?', [mb_strtolower(trim((string) ($d['employee'] ?? $r['name'])))])->first();
+                    $who = trim((string) ($d['employee'] ?? $r['name']));
+                    // The Back Office names the employee by number (EMP-00001); older packages used the POS name.
+                    $emp = Staff::whereRaw('lower(external_code) = ?', [mb_strtolower($who)])->first()
+                        ?? Staff::whereRaw('lower(name) = ?', [mb_strtolower($who)])->first();
                     if (! $emp) {
-                        $warnings[] = "Staff account {$r['code']}: no employee named \"".($d['employee'] ?? $r['name']).'" on this POS; it was not applied.';
+                        $warnings[] = "Staff account {$r['code']}: no employee \"".($d['employee'] ?? $r['name']).'" on this POS yet (staff sync first); it was not applied.';
                         continue;
                     }
                     $row['staff_id'] = $emp->id;

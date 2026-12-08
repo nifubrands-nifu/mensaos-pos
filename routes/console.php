@@ -13,6 +13,8 @@ Illuminate\Support\Facades\Schedule::command('print:work')->everyMinute()->witho
 Illuminate\Support\Facades\Schedule::command('menu:push')->everyTwoSeconds()->withoutOverlapping()->runInBackground()->when(fn () => (bool) config('pos.sync.auto', true) && (bool) config('pos.sync.menu_push', true));
 // Changes made in the Back Office reach the till within seconds (the Back Office makes them live by itself); the full sync, with the journal push, stays every 30 seconds.
 Illuminate\Support\Facades\Schedule::command('sync:pulse')->everyTwoSeconds()->withoutOverlapping()->runInBackground()->when(fn () => (bool) config('pos.sync.auto', true));
+// The scheduler proves it is alive here; the page ticks (SyncTickController) take over the fast checks when this stops.
+Illuminate\Support\Facades\Schedule::call(fn () => \App\Services\Sync\SyncState::put('scheduler_at', now()->toIso8601String()))->everyMinute()->name('scheduler-alive');
 Illuminate\Support\Facades\Schedule::command('sync:run')->everyThirtySeconds()->withoutOverlapping()->when(fn () => (bool) config('pos.sync.auto', true));
 
 Artisan::command('kitchen:autoserve', function (\App\Services\Kitchen\KitchenService $k) {

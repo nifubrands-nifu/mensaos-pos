@@ -15,6 +15,7 @@ class TableController extends Controller
     /** Sections + tables + each table's live order status. */
     public function floorplan(): JsonResponse
     {
+        $allowed = \App\Services\Service\TableAssignments::allowedTableIds(request()->user());   // null = sees everything
         $live = OpenOrders::fetch(['order_type' => 'table', 'include_held' => true])->keyBy('id');   // a held order still occupies its table
         // Every table an order holds (a grouped order holds several) shows that order; a split-off order sharing a table does not claim it.
         $orderByTable = \Illuminate\Support\Facades\DB::table('order_tables')->whereNotNull('active_key')->get()
@@ -22,11 +23,11 @@ class TableController extends Controller
         $tablesBySection = RestaurantTable::all()->groupBy('section_id');
         $tones = \App\Services\OrderTones::for($live->keys()->all());
 
-        $sections = Section::orderBy('sort_order')->get()->map(function (Section $section) use ($tablesBySection, $orderByTable, $tones) {
+        $sections = Section::orderBy('sort_order')->get()->map(function (Section $section) use ($tablesBySection, $orderByTable, $tones, $allowed) {
             return [
                 'id' => $section->id,
                 'name' => $section->name,
-                'tables' => ($tablesBySection[$section->id] ?? collect())->map(function (RestaurantTable $table) use ($orderByTable, $tones) {
+                'tables' => ($tablesBySection[$section->id] ?? collect())->filter(fn (RestaurantTable $t) => $allowed === null || in_array((int) $t->id, $allowed, true))->map(function (RestaurantTable $table) use ($orderByTable, $tones) {
                     $order = $orderByTable[$table->id] ?? null;
 
                     return [
@@ -54,7 +55,11 @@ class TableController extends Controller
             ];
         })->values();
 
-        return response()->json(['ok' => true, 'sections' => $sections, 'service' => \App\Services\Orders\ServiceRules::get()]);
+        if ($allowed !== null) {
+            $sections = $sections->filter(fn ($s) => $s['tables']->isNotEmpty())->values();   // a waiter sees only the sections that hold their tables
+        }
+
+        return response()->json(['ok' => true, 'restricted' => $allowed !== null, 'nothing_assigned' => $allowed !== null && $allowed === [], 'sections' => $sections, 'service' => \App\Services\Orders\ServiceRules::get()]);
     }
 
     /** Waiters with a one-line summary of each table they're serving. */

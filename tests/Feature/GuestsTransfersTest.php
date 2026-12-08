@@ -461,7 +461,7 @@ class GuestsTransfersTest extends PosApiTestCase
         $this->add($a, 'lemon-cake')->assertOk();
         $this->h_call($a, 'POST', '/fire')->assertOk();
 
-        $this->h_call($a, 'POST', '/merge', ['dest_order_id' => $b])->assertStatus(403)->assertJsonPath('required.0', 'manager');
+        $this->h_call($a, 'POST', '/merge', ['dest_order_id' => $b])->assertStatus(403)->assertJsonPath('required.0', 'ORDER_MERGE');
         $this->h_call($a, 'POST', '/merge', ['dest_order_id' => $b, 'authorizer_pin' => '2345'])->assertStatus(403)->assertJsonPath('code', 'AUTH_INVALID');   // another server's PIN is not enough
         $this->h_call($a, 'POST', '/merge', ['dest_order_id' => $b, 'authorizer_pin' => '1234'])->assertOk();
         $this->assertDatabaseHas('audit_log', ['event_type' => 'orders_merged', 'authorizing_staff_id' => $this->staff('Kerry')->id]);
@@ -472,6 +472,26 @@ class GuestsTransfersTest extends PosApiTestCase
         $this->h_call($c, 'POST', '/guest-bill')->assertOk();
         $this->h_call($c, 'POST', '/merge', ['dest_order_id' => $d])->assertStatus(409);   // the printed bill freezes the order, so it is refused either way
         $this->h_call($d, 'POST', '/merge', ['dest_order_id' => $c])->assertStatus(409);
+    }
+
+    public function test_combining_tables_is_its_own_right_and_a_manager_pin_can_cover_it(): void
+    {
+        $a = $this->tab('James', 1, 'a');
+        $b = $this->tab('James', 1, 'b');
+        $this->h_call($a, 'POST', '/merge', ['dest_order_id' => $b])->assertStatus(403)->assertJsonPath('required.0', 'ORDER_MERGE');
+        $this->h_call($a, 'POST', '/merge', ['dest_order_id' => $b, 'authorizer_pin' => '1234'])->assertOk();
+        $this->assertDatabaseHas('audit_log', ['event_type' => 'orders_merged', 'authorizing_staff_id' => $this->staff('Kerry')->id]);
+        $this->assertContains('ORDER_MERGE', $this->staff('Kerry')->permissionCodes());
+    }
+
+    public function test_a_second_copy_of_a_receipt_needs_the_reprint_right(): void
+    {
+        $o = $this->tab('James', 1, 'r');
+        $this->add($o, 'lemon-cake')->assertOk();
+        $this->assertNotContains('BILL_REPRINT', $this->staff('James')->permissionCodes());
+        $this->assertContains('BILL_REPRINT', $this->staff('Kerry')->permissionCodes());
+        \App\Models\PrintJob::create(['order_id' => $o, 'kind' => 'receipt', 'status' => 'printed', 'payload' => []]);
+        $this->signIn('James')->postJson("/api/orders/$o/print/receipt")->assertStatus(403)->assertJsonPath('required.0', 'BILL_REPRINT');
     }
 
     public function test_cannot_edit_or_move_into_another_waiters_order_without_F_AOT(): void

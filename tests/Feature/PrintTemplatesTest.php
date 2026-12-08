@@ -100,7 +100,8 @@ class PrintTemplatesTest extends PosApiTestCase
         $this->assertStringNotContainsString('Served by', $t);
         $this->assertStringContainsString('Grilled tilapia', $t);
         $this->assertSame(0, \App\Models\PrintTemplate::count());
-        $this->assertStringNotContainsString('LOGO', strtoupper($t), 'logos belong to the printer, never to the template');
+        $this->assertSame(1, substr_count($t, '[ LOGO ]'), 'the logo prints once');
+        $this->assertLessThan(strpos($t, 'CAFE TEST'), strpos($t, '[ LOGO ]'), 'and it is the first thing on the slip, above the title');
     }
 
     public function test_every_kind_previews(): void
@@ -249,7 +250,8 @@ class PrintTemplatesTest extends PosApiTestCase
         ]])->assertOk();
         $text = $r->json('text');
         $this->assertSame('MS Gothic', $r->json('font.family'));
-        $this->assertLessThan(strpos($text, 'Nairobi'), strpos($text, '[ LOGO ]'), 'the logo is under the heading, above the next line');
+        $this->assertLessThan(strpos($text, 'GUEST BILL'), strpos($text, '[ LOGO ]'), 'the logo is above everything, even the title');
+        $this->assertSame(1, substr_count($text, '[ LOGO ]'), 'a {logo} line in the header does not print a second logo');
         $this->assertStringContainsString('https://example.com/review', $text);
         $this->assertStringContainsString('Scan to review', $text);
         $this->assertLessThan(strpos($text, 'Asante'), strpos($text, '[ QR code ]'));

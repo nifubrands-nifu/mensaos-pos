@@ -129,7 +129,7 @@ class EscPos
         }
         $cmd = substr($text, 1);
         if ($cmd === 'logo') {
-            $this->logo();
+            $this->brand();   // a {logo} line in the header never prints a second logo
         } elseif (str_starts_with($cmd, 'qr:')) {
             [$url, $label] = array_pad(explode('|', substr($cmd, 3), 2), 2, '');
             if ($url === '') {
@@ -140,6 +140,19 @@ class EscPos
         }
 
         return true;
+    }
+
+    private bool $logoDone = false;
+
+    /** Prints the business logo as the very first thing on a customer-facing slip, whatever the header lines say. Does nothing twice. */
+    public function brand(): static
+    {
+        if (! $this->logoDone) {
+            $this->logoDone = true;
+            $this->logo();
+        }
+
+        return $this;
     }
 
     /** The business logo. "stored": the printer prints the logo kept in its own memory (FS p). "image": the logo picture sent by the Back Office, drawn as a bitmap. */
@@ -259,13 +272,22 @@ class EscPos
         return $this;
     }
 
-    /** The cash drawer kick pulse, built by the library. */
-    public static function drawerKick(int $pin = 0): string
+    /**
+     * The cash drawer kick. "escp" is the usual ESC p command (works on Epson, Star in Epson mode, most clones); "dle" is the real-time
+     * DLE DC4 command that some printers answer instead. $pin 0 or 1 is the drawer connector, $onMs how long the pulse lasts.
+     */
+    public static function drawerKick(int $pin = 0, string $command = 'escp', int $onMs = 120): string
     {
-        $e = new self(42, 'simple');
-        $e->printer->pulse($pin === 1 ? 1 : 0, 120, 240);
+        $pin = $pin === 1 ? 1 : 0;
+        $onMs = max(20, min(500, $onMs));
+        if ($command === 'dle') {
+            return "\x10\x14\x01".chr($pin)."\x01";                       // DLE DC4 fn=1: pulse on pin, 1 x 100 ms
+        }
+        if ($command === 'escp_both') {
+            return "\x1b\x70\x00".chr((int) ceil($onMs / 2))."\xf0\x1b\x70\x01".chr((int) ceil($onMs / 2))."\xf0";   // try both connectors
+        }
 
-        return $e->bytes();
+        return "\x1b\x70".chr($pin).chr((int) ceil($onMs / 2)).chr((int) min(255, max(1, ceil($onMs * 2 / 2))));
     }
 
     /** The bytes to send. Read once, before the printer object is dropped. */

@@ -84,7 +84,7 @@
       if (data.ok) {
         sessionStorage.setItem('staffName', data.staff.name);
         sessionStorage.setItem('staffRole', data.staff.role);
-        window.location.href = 'menu';
+        window.location.href = data.staff.home || 'menu';
       } else if (data.code === 'ATTENDANCE_REQUIRED') {
         submitting = false;
         pendingPin = pin;
@@ -213,7 +213,7 @@
         try {
           const r = await fetch('api/auth/login-password', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ username: f.u.value.trim(), password: f.p.value }) });
           const d = await r.json();
-          if (d.ok) { sessionStorage.setItem('staffName', d.staff.name); sessionStorage.setItem('staffRole', d.staff.role); window.location.href = 'menu'; return; }
+          if (d.ok) { sessionStorage.setItem('staffName', d.staff.name); sessionStorage.setItem('staffRole', d.staff.role); window.location.href = d.staff.home || 'menu'; return; }
           m.textContent = d.error || 'Could not sign in.';
         } catch (x) { m.textContent = 'The till could not be reached.'; }
       };

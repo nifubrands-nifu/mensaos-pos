@@ -92,6 +92,10 @@ class NoticesTest extends PosApiTestCase
         $put('valid', now()->addDays(60)->toIso8601String());
         $this->getJson('/api/notices/login')->assertJsonPath('license.state', 'ok')->assertJsonPath('notices', []);
 
+        // Valid, but this till has not heard from the Back Office for 40 days: it says so
+        \App\Services\Sync\SyncState::put('license', ['state' => 'valid', 'expires_at' => now()->addDays(60)->toIso8601String(), 'grace_days' => 7, 'received_at' => now()->subDays(40)->toIso8601String()]);
+        $this->getJson('/api/notices/login')->assertJsonPath('license.state', 'soon')->assertJsonPath('license.confirmed_days_ago', 40);
+
         $put('valid', now()->addDays(5)->toIso8601String());
         $this->getJson('/api/notices/login')->assertJsonPath('license.state', 'soon')->assertJsonPath('notices.0.level', 'warning');
 

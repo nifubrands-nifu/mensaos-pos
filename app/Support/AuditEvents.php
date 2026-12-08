@@ -84,6 +84,7 @@ final class AuditEvents
     public const TILL_CLOSED = 'till_closed';
     public const TILL_HANDOVER = 'till_handover';
     public const TILL_OPENED = 'till_opened';
+    public const TILL_CASHIER_SET = 'till_cashier_set';
     public const TILL_COUNT = 'till_count_entered';
     public const TILL_SHORTAGE = 'till_shortage_charged';
     public const TILL_SURPLUS = 'till_surplus_held';
@@ -106,6 +107,7 @@ final class AuditEvents
     public const RESERVATION_NO_SHOW = 'reservation_no_show';
     public const WAITLIST_CHANGED = 'waitlist_changed';
     public const FLOOR_LAYOUT_CHANGED = 'floor_layout_changed';
+    public const TABLE_ASSIGNMENT_CHANGED = 'table_assignment_changed';
     public const DEPOSIT_TAKEN = 'deposit_taken';
     public const DEPOSIT_APPLIED = 'deposit_applied';
     public const DEPOSIT_REFUNDED = 'deposit_refunded';

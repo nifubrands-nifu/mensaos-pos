@@ -145,7 +145,17 @@ class NoticeService
             default => ['expired', (string) ($l['message'] ?: 'The licence needs attention. Sales carry on.')],   // revoked, invalid or missing
         };
 
-        return ['expires' => $exp?->toDateString(), 'state' => $mapped, 'days' => $days, 'text' => $text, 'source' => 'back_office'];
+        // A till that has not been able to confirm its licence for a long time says so, so someone connects it before the end date surprises them.
+        $stale = null;
+        try {
+            $stale = ! empty($l['received_at']) ? (int) floor(Carbon::parse($l['received_at'])->diffInDays($now, true)) : null;
+        } catch (\Throwable) {
+        }
+        if ($stale !== null && $stale >= (int) config('pos.license.stale_days', 30) && $mapped === 'ok') {
+            [$mapped, $text] = ['soon', $text.'. This till has not confirmed its licence for '.$stale.' days: connect it to the internet.'];
+        }
+
+        return ['expires' => $exp?->toDateString(), 'state' => $mapped, 'days' => $days, 'text' => $text, 'source' => 'back_office', 'confirmed_days_ago' => $stale];
     }
 
     /** @return ?array<string, mixed> The older hand-set date (POS_LICENSE_EXPIRES), for a till that has no licence from a Back Office. */

@@ -49,6 +49,12 @@ final class PrintTemplates
         'delivery' => ['customer' => 'Customer name', 'phone' => 'Phone', 'address' => 'Address', 'promised' => 'Promised time', 'items' => 'Items', 'total' => 'Total and balance', 'waiter' => 'Taken by'],
     ];
 
+    /** With a logo set in the Back Office the till prints that picture; without one it falls back to the logo stored in the printer. */
+    public static function defaultLogoMode(): string
+    {
+        return \App\Services\Sync\SyncConfig::logo() ? 'image' : 'stored';
+    }
+
     public static function defaults(string $kind): array
     {
         $on = fn (string ...$keys) => array_fill_keys($keys, true);
@@ -62,7 +68,7 @@ final class PrintTemplates
         // Only the bill and the receipt can also be read on screen after printing; it is off until the restaurant turns it on. A kitchen order never opens on screen.
         $pv = in_array($kind, ['guest_bill', 'receipt'], true) ? ['preview' => false] : [];
 
-        $look = ['font' => self::DEFAULT_FONT, 'logo' => ['mode' => 'stored']];
+        $look = ['font' => self::DEFAULT_FONT, 'logo' => ['mode' => self::defaultLogoMode()]];
 
         return $look + $qr + $pv + match ($kind) {
             'return_receipt' => ['title' => 'RETURN RECEIPT', 'big_title' => true, 'header' => ['{business}', '{address}', 'PIN {tax_pin}'], 'footer' => ['We are sorry it was not right.'], 'show' => $sw],
@@ -104,7 +110,7 @@ final class PrintTemplates
             'size' => max(8, min(24, (int) ($f['size'] ?? self::DEFAULT_FONT['size']))),
             'printer_font' => ($f['printer_font'] ?? 'A') === 'B' ? 'B' : 'A',   // the printer's own Font A (normal) or Font B (smaller, more characters per line)
         ];
-        $mode = (string) (((array) ($in['logo'] ?? []))['mode'] ?? 'stored');
+        $mode = (string) (((array) ($in['logo'] ?? []))['mode'] ?? self::defaultLogoMode());
         $out['logo'] = ['mode' => isset(self::LOGO_MODES[$mode]) ? $mode : 'stored'];
         if (array_key_exists('preview', $d)) {
             $out['preview'] = (bool) ($in['preview'] ?? $d['preview']);

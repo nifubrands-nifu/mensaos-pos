@@ -38,6 +38,9 @@ class OrderDocumentController extends Controller
         $hasPrinter = (bool) $devices->forRole('receipt_printer');       // without a printer the document is still made, and shown on screen
         $in = $request->validate(['customer_name' => ['nullable', 'string', 'max:60'], 'customer_pin' => ['nullable', 'string', 'max:20']]);
         $again = \App\Models\PrintJob::where('order_id', $order->id)->where('kind', $kind)->exists();
+        if ($again && in_array($kind, ['receipt', 'tax_receipt', 'return_receipt'], true)) {   // a second copy of a bill or receipt is a controlled act
+            (new \App\Services\Orders\Authorization)->require($request->user(), ['BILL_REPRINT'], $request->input('authorizer_pin'), 'reprint a bill or receipt');
+        }
         $job = $printing->queueDocument($order, $kind, $request->user()->id, array_filter(['customer_name' => $in['customer_name'] ?? null, 'customer_pin' => $in['customer_pin'] ?? null]));
         $job->refresh();
         $again && in_array($kind, ['receipt', 'tax_receipt', 'return_receipt'], true) && AuditLogger::log('document_reprinted', $order->id, ['kind' => $kind, 'job_id' => $job->id], null, $request->user()->id, ['entity_type' => 'order', 'entity_id' => $order->id]);

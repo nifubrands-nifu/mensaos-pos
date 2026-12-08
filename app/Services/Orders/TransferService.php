@@ -288,7 +288,9 @@ class TransferService
             throw new ApiException('A guest bill is printed on one of these orders. Void it first (F_CCB); orders with a printed bill cannot be combined.', 'MERGE_BLOCKED', 409);
         }
 
-        $authBy = ($this->hasSent($src) || $this->hasSent($dest)) ? $this->auth->requireManager($actor, $managerPin, 'combine orders that were already sent') : null;
+        // Combining tables is its own right (ORDER_MERGE, or a PIN from someone who holds it); orders already sent to the kitchen also need a manager.
+        $authBy = $this->auth->require($actor, ['ORDER_MERGE'], $managerPin, 'combine tables or orders');
+        $authBy = ($this->hasSent($src) || $this->hasSent($dest)) ? $this->auth->requireManager($actor, $managerPin, 'combine orders that were already sent') : $authBy;
 
         $heads = OrderItem::where('order_id', $src->id)->where('is_modifier', false)->get();
         $src->loadMissing('table');

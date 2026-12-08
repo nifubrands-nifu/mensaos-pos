@@ -92,6 +92,7 @@
     const balance = round2(Number(o.balance));
     const tenders = o.tenders;
     const NOTES = o.notes || [50, 100, 200, 500, 1000];
+    let redeemNote = '';
     let tender = tenders.find(t => t.plugin_id === o.preselect) || tenders[0];
     let buf = {};          // target -> typed text. 'amount' missing = the whole balance
     let fresh = {};        // target -> the next key replaces the value (it was pre-filled)
@@ -183,6 +184,7 @@
         ${change() && isFinite(recv) && isFinite(a) ? `<div class="ps-chg ${recv + 0.001 < a ? 'short' : ''}"><span>${recv + 0.001 < a ? 'Short by' : 'Change to give'}</span><b>${money(Math.abs(recv - a))}</b></div>` : ''}`;
 
       const fields = (tender.fields || []).map(f => fieldBox(keyed(f), f.label + (f.required || isNum(f) ? '' : ' (optional)'), f.placeholder)).join('');
+      const checkBox = tender.redeem ? `<div><button type="button" class="ps-chip" data-check="1">Check ${esc(tender.redeem === 'points' ? 'points' : tender.redeem === 'coupon' ? 'coupon' : 'voucher')} value</button>${redeemNote ? `<p class="ps-hint" style="margin:6px 0 0;font-size:13px">${esc(redeemNote)}</p>` : ''}<p class="ps-hint" style="margin:6px 0 0;font-size:12px;opacity:.7">The value is taken from the bill automatically. If the bill is more, pay the rest by cash, M-Pesa or card.</p></div>` : '';
       const quick = change() && r ? `
         <div><p class="ps-lbl">Cash received</p><div class="ps-chips">
           <button type="button" class="ps-chip" data-recv="exact">Exact</button>
@@ -207,7 +209,7 @@
           <section class="ps-main">
             <div><p class="ps-lbl">Pay by</p><div class="ps-tenders">${tenders.map(t => { const l = look(t); return `<button type="button" class="ps-tender ${t.plugin_id === tender.plugin_id ? 'on' : ''}" style="--c:${l.c}" data-tender="${esc(t.plugin_id)}">${l.icon}<span>${esc(t.label)}</span></button>`; }).join('')}</div></div>
             <div class="ps-work">
-              <div class="ps-fields">${fieldBox('amount', 'Amount to pay now', '')}${fields}${quick}${split}</div>
+              <div class="ps-fields">${fieldBox('amount', 'Amount to pay now', '')}${fields}${checkBox}${quick}${split}</div>
               <div><div class="ps-pad">${pad}</div></div>
             </div>
           </section>
@@ -280,8 +282,17 @@
       if (b.dataset.k !== undefined) return press(b.dataset.k);
       if (b.dataset.tender) {
         const t = tenders.find(x => x.plugin_id === b.dataset.tender);
-        if (t && t !== tender) { tender = t; buf = Object.assign({}, buf.amount !== undefined ? { amount: buf.amount } : {}); fresh = {}; error = ''; active = chooseDefault(); }
+        if (t && t !== tender) { redeemNote = ''; tender = t; buf = Object.assign({}, buf.amount !== undefined ? { amount: buf.amount } : {}); fresh = {}; error = ''; active = chooseDefault(); }
         return render();
+      }
+      if (b.dataset.check) {
+        const ref = (buf['f:reference'] || '').trim();
+        if (!ref) { error = 'Enter the number first.'; return render(); }
+        try {
+          const res = await fetch('/api/redeem/check?plugin_id=' + encodeURIComponent(tender.plugin_id) + '&ref=' + encodeURIComponent(ref) + '&balance=' + encodeURIComponent(balance.toFixed(2)), { headers: { Accept: 'application/json' } });
+          const d = await res.json(); redeemNote = d.ok ? d.note : (d.error || 'Not found.');
+        } catch (x) { redeemNote = 'Could not check right now.'; }
+        error = ''; return render();
       }
       if (b.dataset.split) {
         const n = Number(b.dataset.split);

@@ -40,7 +40,7 @@ class DeviceService
         if ($port !== null && ($port < 1 || $port > 65535)) {
             throw new ApiException('The port must be between 1 and 65535.', 'VALIDATION_FAILED', 422);
         }
-        $settings = array_merge($device?->settings ?? [], array_intersect_key((array) ($in['settings'] ?? []), array_flip(['paper_chars', 'drawer_pin', 'note', 'baud', 'model', 'profile', 'queue', 'folder'])));
+        $settings = array_merge($device?->settings ?? [], array_intersect_key((array) ($in['settings'] ?? []), array_flip(['paper_chars', 'drawer_pin', 'drawer_command', 'drawer_pulse', 'drawer_open_on', 'note', 'baud', 'model', 'profile', 'queue', 'folder'])));
         $driver = (string) ($in['driver'] ?? $device?->driver ?? ($type === 'printer' ? 'escpos-network' : 'generic'));
         if ($driver === 'cups') {
             if (! CupsSpooler::validName((string) ($settings['queue'] ?? ''))) {
@@ -53,6 +53,18 @@ class DeviceService
             $settings['folder'] = $this->cleanFolder((string) ($settings['folder'] ?? ''));
         } else {
             unset($settings['folder']);
+        }
+        if (isset($settings['drawer_command'])) {
+            $settings['drawer_command'] = in_array($settings['drawer_command'], ['escp', 'dle', 'escp_both'], true) ? $settings['drawer_command'] : 'escp';
+        }
+        if (isset($settings['drawer_pin'])) {
+            $settings['drawer_pin'] = (int) $settings['drawer_pin'] === 1 ? 1 : 0;
+        }
+        if (isset($settings['drawer_pulse'])) {
+            $settings['drawer_pulse'] = max(20, min(500, (int) $settings['drawer_pulse']));
+        }
+        if (isset($settings['drawer_open_on'])) {
+            $settings['drawer_open_on'] = array_values(array_intersect(self::DRAWER_EVENTS, array_map('strval', (array) $settings['drawer_open_on'])));
         }
         if (isset($settings['profile'])) {
             $settings['profile'] = preg_match('/^[A-Za-z0-9_.-]{1,40}$/', (string) $settings['profile']) ? (string) $settings['profile'] : 'default';
@@ -259,20 +271,42 @@ class DeviceService
         return $path;
     }
 
-    /** Opens the drawer through its printer (or the drawer's own address). @return array{ok: bool, message: string} */
-    public function openDrawer(?int $actor = null, ?int $orderId = null): array
+    /** What can open the drawer by itself: a cash sale, a cash refund, cash put in or taken out, and "no sale". */
+    public const DRAWER_EVENTS = ['sale', 'refund', 'movement', 'no_sale'];
+
+    /** Does this drawer open for this event? A cashier or manager pressing "open drawer" ($event = 'manual') always gets it. */
+    public function drawerOpensOn(Device $d, string $event): bool
+    {
+        if ($event === 'manual') {
+            return true;
+        }
+        $on = $d->setting('drawer_open_on');
+
+        return in_array($event, is_array($on) ? $on : self::DRAWER_EVENTS, true);
+    }
+
+    /**
+     * Opens the drawer through its printer (or the drawer's own address). $event says why: sale (a cash payment closed the order), refund, movement,
+     * no_sale or manual. A drawer set not to open for that event is left shut and the answer says so.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public function openDrawer(?int $actor = null, ?int $orderId = null, string $event = 'manual'): array
     {
         $d = $this->forRole('cash_drawer');
         if (! $d) {
             return ['ok' => false, 'message' => 'No cash drawer is assigned.'];
         }
+        if (! $this->drawerOpensOn($d, $event)) {
+            return ['ok' => true, 'message' => 'This drawer is set not to open for that.', 'skipped' => true];
+        }
         try {
-            $this->send($d, EscPos::drawerKick((int) $d->setting('drawer_pin', 0)));
+            $this->send($d, EscPos::drawerKick((int) $d->setting('drawer_pin', 0), (string) $d->setting('drawer_command', 'escp'), (int) $d->setting('drawer_pulse', 120)));
             $r = ['ok' => true, 'message' => 'The drawer was told to open.'];
         } catch (DeviceException $e) {
             $r = ['ok' => false, 'message' => $e->getMessage()];
         }
-        AuditLogger::log(AuditEvents::DEVICE_DRAWER_OPENED, $orderId, ['device_id' => $d->id, 'ok' => $r['ok']], null, $actor, ['entity_type' => 'device', 'entity_id' => $d->id]);
+        AuditLogger::log(AuditEvents::DEVICE_DRAWER_OPENED, $orderId, ['device_id' => $d->id, 'ok' => $r['ok'], 'event' => $event], null, $actor, ['entity_type' => 'device', 'entity_id' => $d->id]);
 
         return $r;
     }
